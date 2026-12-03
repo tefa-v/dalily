@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>دليلي ويب — مساعدك الجامعي الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef4f6;
+  --ink:#0c1a22;
+  --ink-2:#3d5563;
+  --ink-3:#6b8593;
+  --glass:rgba(255,255,255,.58);
+  --glass-strong:rgba(255,255,255,.78);
+  --glass-edge:rgba(255,255,255,.65);
+  --glass-shadow:0 24px 60px -24px rgba(9,45,60,.28), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.18);
+  --accent:#0e7c86;
+  --accent-2:#e2703a;
+  --accent-soft:rgba(14,124,134,.12);
+  --chip:rgba(255,255,255,.5);
+  --line:rgba(12,26,34,.09);
+  --danger:#d64541;
+  --ok:#1d9e75;
+  --blob-a:#7fd4c9; --blob-b:#f6c177; --blob-c:#8ecae6; --blob-d:#f2a7a2;
+  --radius:26px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#07131a;
+    --ink:#eef6f8;
+    --ink-2:#b7ccd4;
+    --ink-3:#7e97a3;
+    --glass:rgba(16,32,42,.55);
+    --glass-strong:rgba(20,40,52,.82);
+    --glass-edge:rgba(255,255,255,.14);
+    --glass-shadow:0 24px 60px -24px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.05);
+    --accent:#3ec6cf;
+    --accent-2:#ff9a5c;
+    --accent-soft:rgba(62,198,207,.16);
+    --chip:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.1);
+    --blob-a:#0d4f57; --blob-b:#7a4416; --blob-c:#144a6b; --blob-d:#6e2a33;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Tajawal", system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  min-height:100vh;
+}
+button,[role="button"],select,input,summary,a.chipbtn{min-height:2.25rem}
+button{font-family:inherit; cursor:pointer}
+input,select{font-family:inherit}
+
+/* ---------- الخلفية الحية ---------- */
+.bg-scene{position:fixed; inset:0; z-index:-2; overflow:hidden; background:var(--bg)}
+.blob{position:absolute; border-radius:50%; filter:blur(70px); opacity:.75; will-change:transform}
+.blob.a{width:56vmax;height:56vmax;background:var(--blob-a);top:-18vmax;inset-inline-start:-12vmax;animation:drift1 26s ease-in-out infinite alternate}
+.blob.b{width:44vmax;height:44vmax;background:var(--blob-b);bottom:-16vmax;inset-inline-end:-10vmax;animation:drift2 32s ease-in-out infinite alternate}
+.blob.c{width:38vmax;height:38vmax;background:var(--blob-c);top:32%;inset-inline-end:22%;animation:drift3 38s ease-in-out infinite alternate}
+.blob.d{width:30vmax;height:30vmax;background:var(--blob-d);bottom:6%;inset-inline-start:16%;animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-5vmax,-6vmax) scale(1.08)}}
+@keyframes drift3{to{transform:translate(-7vmax,5vmax) scale(.92)}}
+.bg-grain{position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");}
+@media (prefers-reduced-motion: reduce){ .blob{animation:none} html{scroll-behavior:auto} }
+
+/* ---------- الزجاج ---------- */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--glass-edge);
+  border-radius:var(--radius);
+  box-shadow:var(--glass-shadow);
+}
+.glass-sm{border-radius:18px}
+
+/* ---------- شريط التنقل ---------- */
+.topbar{
+  position:sticky; top:12px; z-index:60; margin:12px auto 0; max-width:1180px;
+  width:calc(100% - 24px); padding:10px 14px; display:flex; align-items:center; gap:14px;
+  border-radius:999px;
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.15rem; letter-spacing:-.01em; white-space:nowrap}
+.brand .orb{width:38px;height:38px;border-radius:13px; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(135deg,#0e7c86,#39b5a8 55%,#f0a35e); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px -8px rgba(14,124,134,.7); font-size:1.15rem}
+.brand small{display:block; font-size:.68rem; font-weight:500; color:var(--ink-3); letter-spacing:0}
+.topnav{display:flex; gap:4px; margin-inline-start:auto; flex-wrap:wrap}
+.topnav button{
+  border:0; background:transparent; color:var(--ink-2); font-weight:600; font-size:.92rem;
+  padding:8px 14px; border-radius:999px; transition:.25s;
+}
+.topnav button:hover{color:var(--ink); background:var(--chip)}
+.topnav button.on{background:var(--ink); color:var(--bg)}
+.profile-btn{border:1px solid var(--glass-edge); background:var(--chip); color:var(--ink); border-radius:999px; padding:8px 16px; font-weight:600; font-size:.9rem; display:flex; gap:8px; align-items:center; white-space:nowrap}
+.profile-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--ok); box-shadow:0 0 0 3px rgba(29,158,117,.2)}
+@media (max-width:860px){ .topnav{display:none} }
+
+.tabbar{
+  position:fixed; bottom:calc(10px + env(safe-area-inset-bottom)); inset-inline:12px; z-index:60;
+  display:none; padding:8px; border-radius:26px; justify-content:space-around;
+}
+.tabbar button{border:0;background:transparent;color:var(--ink-3); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.66rem; font-weight:600; padding:6px 10px; border-radius:18px; min-width:56px}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{background:var(--accent-soft); color:var(--accent)}
+@media (max-width:860px){ .tabbar{display:flex} body{padding-bottom:104px} }
+
+/* ---------- التخطيط ---------- */
+.wrap{max-width:1180px; margin:0 auto; padding:0 16px}
+.view{display:none}
+.view.on{display:block; animation:viewin .5s cubic-bezier(.22,1,.36,1)}
+@keyframes viewin{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion: reduce){ .reveal{opacity:1; transform:none; transition:none} .view.on{animation:none} }
+
+/* ---------- البطل ---------- */
+.hero{padding:52px 0 8px; text-align:center}
+.hero .kicker{display:inline-flex; gap:8px; align-items:center; padding:7px 16px; border-radius:999px; font-size:.85rem; font-weight:600; color:var(--accent)}
+.hero h1{font-family:"Cairo","Tajawal",sans-serif; font-weight:800; font-size:clamp(2.5rem,7.5vw,4.6rem); line-height:1.12; margin:20px 0 10px; letter-spacing:-.01em}
+.hero h1 .grad{background:linear-gradient(90deg,var(--accent),#39b5a8 45%,var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p{color:var(--ink-2); font-size:clamp(1.02rem,2.4vw,1.25rem); max-width:640px; margin:0 auto; line-height:1.9}
+.hero-cta{display:flex; gap:12px; justify-content:center; margin-top:26px; flex-wrap:wrap}
+.btn{border:0; border-radius:999px; padding:13px 28px; font-size:1rem; font-weight:700; transition:.25s; display:inline-flex; align-items:center; gap:9px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink); color:var(--bg); box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--glass); color:var(--ink); border:1px solid var(--glass-edge); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px)}
+.btn.ghost:hover{transform:translateY(-2px)}
+.btn.accent{background:linear-gradient(135deg,#0e7c86,#2ea89b); color:#fff; box-shadow:0 14px 30px -12px rgba(14,124,134,.65)}
+.live-clock{margin-top:20px; color:var(--ink-3); font-size:.95rem; font-weight:500}
+.live-clock b{color:var(--ink); font-variant-numeric:tabular-nums}
+
+/* ---------- شبكة البطاقات ---------- */
+.grid{display:grid; gap:18px; margin-top:26px}
+.grid.c2{grid-template-columns:1fr 1fr}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){ .grid.c3{grid-template-columns:1fr} .grid.c2{grid-template-columns:1fr} }
+.card{padding:26px}
+.card h3{margin:0 0 4px; font-size:1.25rem; font-weight:700; display:flex; align-items:center; gap:10px}
+.card h3 .ic{width:40px;height:40px;border-radius:13px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); flex:none}
+.card h3 .ic svg{width:21px;height:21px}
+.card .sub{color:var(--ink-3); font-size:.92rem; margin:0 0 14px}
+.sec-title{font-size:clamp(1.6rem,4vw,2.2rem); font-weight:800; font-family:"Cairo","Tajawal",sans-serif; margin:44px 0 4px}
+.sec-sub{color:var(--ink-2); margin:0 0 8px; line-height:1.8}
+
+/* خطة اليوم */
+.ev{display:flex; gap:14px; padding:13px 0; border-top:1px solid var(--line); align-items:flex-start}
+.ev:first-of-type{border-top:0}
+.ev .time{flex:none; width:118px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent); font-size:.95rem; padding-top:2px}
+.ev .what b{display:block; font-size:1.02rem}
+.ev .what span{color:var(--ink-3); font-size:.88rem; line-height:1.7}
+.tag{display:inline-block; font-size:.72rem; font-weight:700; padding:2px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent); margin-inline-start:6px; vertical-align:2px}
+.tag.sec{background:rgba(226,112,58,.14); color:var(--accent-2)}
+.tag.exam{background:rgba(214,69,65,.13); color:var(--danger)}
+.empty-note{color:var(--ink-3); text-align:center; padding:22px 0 8px; line-height:1.9}
+
+/* عدّاد الامتحان */
+.count-wrap{display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+.ring{position:relative; width:132px; height:132px; flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute; inset:0; display:grid; place-items:center; text-align:center}
+.ring .num b{font-size:2rem; font-family:"Cairo",sans-serif; display:block; line-height:1}
+.ring .num span{font-size:.78rem; color:var(--ink-3)}
+.count-cells{display:flex; gap:10px; flex-wrap:wrap}
+.ccell{background:var(--chip); border:1px solid var(--line); border-radius:16px; padding:10px 16px; text-align:center; min-width:74px}
+.ccell b{display:block; font-size:1.35rem; font-family:"Cairo",sans-serif; font-variant-numeric:tabular-nums}
+.ccell span{font-size:.75rem; color:var(--ink-3)}
+
+/* بطاقتي */
+.idcard{position:relative; overflow:hidden; color:#fff; border-radius:var(--radius); padding:26px;
+  background:linear-gradient(130deg,#0b5560,#0e7c86 45%,#2ea89b 75%,#e8934f 130%); box-shadow:0 30px 60px -25px rgba(11,85,96,.6)}
+.idcard::after{content:""; position:absolute; width:340px;height:340px;border-radius:50%; background:rgba(255,255,255,.14); filter:blur(10px); top:-160px; inset-inline-end:-90px}
+.idcard .row{display:flex; justify-content:space-between; gap:14px; position:relative; z-index:1; flex-wrap:wrap}
+.idcard .lbl{font-size:.75rem; opacity:.75; font-weight:600}
+.idcard .val{font-size:1.05rem; font-weight:700}
+.idcard .name{font-size:1.5rem; font-weight:800; font-family:"Cairo",sans-serif}
+.idcard .code{font-variant-numeric:tabular-nums; letter-spacing:.14em; font-size:1.05rem}
+
+/* الامتحانات */
+.exam-card{padding:22px 24px; display:flex; gap:18px; align-items:center}
+.exam-date{flex:none; width:74px; text-align:center; background:var(--chip); border:1px solid var(--line); border-radius:18px; padding:10px 4px}
+.exam-date b{display:block; font-size:1.5rem; font-family:"Cairo",sans-serif; line-height:1.1}
+.exam-date span{font-size:.75rem; color:var(--ink-3)}
+.exam-card .info{flex:1; min-width:0}
+.exam-card .info b{font-size:1.08rem}
+.exam-card .info p{margin:3px 0 0; color:var(--ink-3); font-size:.9rem; line-height:1.7}
+.cd-pill{flex:none; font-weight:800; font-size:.92rem; padding:9px 16px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap}
+.cd-pill.hot{background:rgba(214,69,65,.14); color:var(--danger)}
+.cd-pill.done{background:var(--chip); color:var(--ink-3)}
+@media (max-width:560px){ .exam-card{flex-wrap:wrap} .cd-pill{margin-inline-start:auto} }
+
+/* أزرار الاختيار */
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 4px}
+.chipbtn{border:1px solid var(--line); background:var(--chip); color:var(--ink-2); border-radius:999px; padding:8px 18px; font-weight:700; font-size:.92rem; transition:.2s}
+.chipbtn:hover{color:var(--ink)}
+.chipbtn.on{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 10px 22px -10px rgba(14,124,134,.7)}
+.daybar{display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 6px}
+
+/* الدكاترة */
+.doc-row{display:flex; justify-content:space-between; gap:14px; padding:14px 0; border-top:1px solid var(--line); align-items:baseline}
+.doc-row:first-of-type{border-top:0}
+.doc-row b{font-size:1rem}
+.doc-row span{color:var(--ink-3); font-size:.9rem; text-align:end; line-height:1.7}
+.searchbox{display:flex; gap:10px; margin:16px 0 6px; flex-wrap:wrap}
+.searchbox input{flex:1; min-width:200px; border:1px solid var(--line); background:var(--chip); border-radius:999px; padding:12px 20px; font-size:1rem; color:var(--ink); outline:none}
+.searchbox input:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+
+/* الكلية */
+.stat{text-align:center; padding:22px 10px}
+.stat b{display:block; font-size:2rem; font-family:"Cairo",sans-serif; color:var(--accent)}
+.stat span{color:var(--ink-3); font-size:.9rem}
+.timeline{position:relative; padding-inline-start:22px}
+.timeline::before{content:""; position:absolute; inset-inline-start:6px; top:6px; bottom:6px; width:2px; background:var(--line)}
+.tl-item{position:relative; padding:8px 0 8px; color:var(--ink-2); line-height:1.85}
+.tl-item::before{content:""; position:absolute; inset-inline-start:-21px; top:16px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+.lead-row{display:flex; gap:14px; align-items:center; padding:13px 0; border-top:1px solid var(--line)}
+.lead-row:first-of-type{border-top:0}
+.lead-row .av{width:46px;height:46px;border-radius:15px; flex:none; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); font-weight:800; font-family:"Cairo",sans-serif}
+.lead-row small{display:block; color:var(--ink-3)}
+.pill-list{display:flex; gap:8px; flex-wrap:wrap}
+.pill-list span{background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:7px 15px; font-size:.9rem; font-weight:600}
+.goals li{margin-bottom:8px; line-height:1.85; color:var(--ink-2)}
+.goals{padding-inline-start:20px}
+
+/* ---------- المحادثة ---------- */
+.chat-shell{display:flex; flex-direction:column; height:min(76vh,760px); padding:0; overflow:hidden}
+.chat-head{padding:16px 22px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line)}
+.chat-head .orb{width:44px;height:44px;border-radius:15px; display:grid; place-items:center; color:#fff; font-size:1.2rem; background:linear-gradient(135deg,#0e7c86,#39b5a8 55%,#f0a35e)}
+.chat-head b{font-size:1.05rem}
+.chat-head small{display:block; color:var(--ok); font-weight:600; font-size:.78rem}
+.chat-body{flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px}
+.msg{max-width:86%; padding:13px 17px; border-radius:22px; line-height:1.85; font-size:.97rem; animation:msgin .35s cubic-bezier(.22,1,.36,1); white-space:pre-wrap; word-break:break-word}
+@keyframes msgin{from{opacity:0; transform:translateY(8px) scale(.98)} to{opacity:1; transform:none}}
+.msg.bot{align-self:flex-start; background:var(--glass-strong); border:1px solid var(--glass-edge); border-start-start-radius:6px; box-shadow:0 10px 26px -16px rgba(0,0,0,.3)}
+.msg.me{align-self:flex-end; background:linear-gradient(135deg,#0e7c86,#2ea89b); color:#fff; border-end-end-radius:6px}
+.msg b{font-weight:700}
+.typing{display:inline-flex; gap:5px; padding:16px 18px}
+.typing i{width:8px;height:8px;border-radius:50%; background:var(--ink-3); animation:tp 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{transform:none; opacity:.4} 30%{transform:translateY(-5px); opacity:1}}
+.quick{display:flex; gap:8px; flex-wrap:wrap; padding:0 20px 12px}
+.quick button{border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:999px; padding:8px 15px; font-size:.86rem; font-weight:600}
+.quick button:hover{border-color:var(--accent); color:var(--accent)}
+.chat-input{display:flex; gap:10px; padding:14px; border-top:1px solid var(--line)}
+.chat-input input{flex:1; border:1px solid var(--line); background:var(--chip); border-radius:999px; padding:13px 20px; font-size:1rem; color:var(--ink); outline:none; min-width:0}
+.chat-input input:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+.chat-input button{border:0; width:50px; height:50px; border-radius:50%; flex:none; background:linear-gradient(135deg,#0e7c86,#2ea89b); color:#fff; display:grid; place-items:center; box-shadow:0 12px 24px -10px rgba(14,124,134,.7)}
+.chat-input button svg{width:22px;height:22px; transform:scaleX(-1)}
+.chat-head .setbtn{margin-inline-start:auto; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:999px; padding:8px 16px; font-weight:700; font-size:.88rem; white-space:nowrap}
+.chat-head .setbtn:hover{border-color:var(--accent); color:var(--accent)}
+.msg .open-settings{margin-top:10px; border:0; border-radius:999px; padding:9px 18px; font-weight:700; font-size:.88rem; background:var(--accent); color:#fff; display:inline-block}
+.gear-btn{border:1px solid var(--glass-edge); background:var(--chip); color:var(--ink); border-radius:999px; width:42px; height:42px; display:grid; place-items:center; font-size:1.05rem; flex:none}
+.gear-btn:hover{color:var(--accent)}
+.field input[type="password"]{direction:ltr; text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:.92rem}
+.key-state{font-size:.88rem; font-weight:700; margin-top:8px}
+.key-state.ok{color:var(--ok)} .key-state.no{color:var(--accent-2)}
+
+/* ---------- النافذة المنبثقة ---------- */
+.modal-veil{position:fixed; inset:0; z-index:90; background:rgba(5,18,24,.45); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); display:none; align-items:flex-end; justify-content:center; padding:14px}
+.modal-veil.open{display:flex}
+.modal{width:min(560px,100%); max-height:88vh; overflow-y:auto; padding:28px; animation:sheet .45s cubic-bezier(.22,1,.36,1)}
+@keyframes sheet{from{transform:translateY(40px); opacity:0} to{transform:none; opacity:1}}
+@media (min-width:700px){ .modal-veil{align-items:center} }
+.modal h2{margin:0 0 6px; font-size:1.45rem; font-family:"Cairo",sans-serif; font-weight:800}
+.modal p.hint{color:var(--ink-2); line-height:1.8; margin:0 0 16px}
+.field{margin-bottom:16px}
+.field label{display:block; font-weight:700; font-size:.92rem; margin-bottom:8px}
+.field input{width:100%; border:1px solid var(--line); background:var(--chip); border-radius:16px; padding:13px 18px; font-size:1.05rem; color:var(--ink); outline:none}
+.field input:focus{border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft)}
+.found{border:1px solid var(--line); background:var(--chip); border-radius:16px; padding:13px 17px; line-height:1.8; display:none}
+.found.show{display:block}
+.found b{color:var(--accent)}
+.numgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:8px}
+.numgrid button{border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:14px; padding:11px 0; font-weight:700; font-size:1rem}
+.numgrid button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+.modal .actions{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap}
+.modal .actions .btn{flex:1; justify-content:center}
+.err{color:var(--danger); font-size:.9rem; font-weight:600; min-height:1.2em}
+
+footer{padding:44px 0 30px; text-align:center; color:var(--ink-3); font-size:.9rem; line-height:2}
+footer a{color:var(--accent); font-weight:700; text-decoration:none}
+.foot-links{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px}
+.foot-links a{background:var(--chip); border:1px solid var(--line); padding:9px 18px; border-radius:999px; color:var(--ink)}
+
+/* ---------- الأيقونات (Lucide) ---------- */
+.icn{width:1.08em;height:1.08em;vertical-align:-.16em;stroke-width:2.1;flex:none}
+.brand .orb svg{width:20px;height:20px}
+.chat-head .orb svg{width:22px;height:22px}
+.gear-btn svg{width:20px;height:20px}
+.btn svg{width:19px;height:19px;flex:none}
+.hero .kicker svg{width:15px;height:15px}
+.chat-head .setbtn{display:inline-flex;align-items:center;gap:7px}
+.foot-links a{display:inline-flex;align-items:center;gap:7px}
+.sec-title svg{color:var(--accent)}
+.modal h2 svg{color:var(--accent)}
+.found .icn{color:var(--accent)}
+.key-state .icn{vertical-align:-.2em}
+
+/* ---------- خطوات المفتاح ---------- */
+.steps{margin-top:20px;border:1px solid var(--line);background:var(--chip);border-radius:18px;padding:18px 20px}
+.steps h3{margin:0 0 10px;font-size:1.02rem;display:flex;gap:8px;align-items:center;color:var(--ink)}
+.steps ol{margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding:7px 0;padding-inline-start:42px;line-height:1.85;color:var(--ink-2);font-size:.95rem}
+.steps li::before{content:counter(st);position:absolute;inset-inline-start:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem;font-family:"Cairo",sans-serif}
+.steps .btn{margin-top:12px}
+
+/* ---------- تناسق وريسبونسف لكل الشاشات ---------- */
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:48px}
+.chipbtn{min-height:40px}
+.numgrid button{min-height:46px}
+.card{padding:clamp(18px,3.4vw,28px)}
+.hero h1{font-size:clamp(2.15rem,7.5vw,4.4rem)}
+.ring svg{width:100%;height:100%;display:block}
+.tabbar button{flex:1;min-width:0}
+@media (max-width:1024px){ .grid.c3{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:820px){ .grid.c2{grid-template-columns:1fr} }
+@media (max-width:640px){
+  .grid.c3{grid-template-columns:1fr}
+  .hero{padding-top:36px}
+  .hero-cta{gap:10px}
+  .hero-cta .btn{flex:1 1 150px;justify-content:center;padding:12px 16px;font-size:.95rem}
+  .sec-title{margin-top:34px}
+  .topbar{gap:8px;padding:8px 10px;top:8px;margin-top:8px}
+  .brand{font-size:1rem;gap:8px}
+  .brand .orb{width:34px;height:34px;border-radius:11px}
+  .brand small{display:none}
+  .profile-btn{padding:7px 12px;font-size:.83rem;max-width:42vw}
+  #profileLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gear-btn{width:38px;height:38px}
+  .ev{gap:10px}
+  .ev .time{width:88px;font-size:.84rem}
+  .exam-card{padding:18px;gap:12px}
+  .exam-date{width:62px;padding:8px 2px}
+  .exam-date b{font-size:1.25rem}
+  .ring{width:104px;height:104px}
+  .ring .num b{font-size:1.5rem}
+  .ccell{min-width:60px;padding:8px 10px}
+  .ccell b{font-size:1.12rem}
+  .count-wrap{gap:14px}
+  .idcard{padding:20px}
+  .idcard .name{font-size:1.28rem}
+  .msg{max-width:94%}
+  .chat-body{padding:14px}
+  .chat-head{padding:12px 14px}
+  .chat-shell{height:min(80dvh,760px)}
+  .modal{padding:22px 18px}
+  .modal-veil{padding:10px}
+  .doc-row{flex-direction:column;gap:2px;align-items:flex-start}
+  .doc-row span{text-align:start}
+  .stat b{font-size:1.6rem}
+  .steps{padding:16px}
+}
+@media (max-width:400px){
+  .tabbar{inset-inline:8px;padding:6px}
+  .tabbar button{font-size:.58rem;padding:6px 2px}
+  .hero-cta .btn{flex-basis:100%}
+  .count-cells{gap:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="blob d"></div>
+</div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<header class="topbar glass">
+  <div class="brand"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></svg></span><span>دليلي<small>كلية التربية النوعية — جامعة بنها</small></span></div>
+  <nav class="topnav" id="topnav">
+    <button data-view="home" class="on">الرئيسية</button>
+    <button data-view="schedule">جدولي</button>
+    <button data-view="exams">الامتحانات</button>
+    <button data-view="sections">السكاشن</button>
+    <button data-view="doctors">الدكاترة</button>
+    <button data-view="college">عن الكلية</button>
+    <button data-view="chat">اسأل دليلي</button>
+  </nav>
+  <button class="gear-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات — مفتاح Gemini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg></button>
+  <button class="profile-btn" id="profileBtn"><span class="dot" id="profileDot" style="display:none"></span><span id="profileLabel">سجّل بياناتك</span></button>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ الرئيسية ============ -->
+  <section class="view on" id="view-home">
+    <div class="hero">
+      <span class="kicker glass glass-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></svg> مساعدك الجامعي — الفرقة الثانية · تكنولوجيا التعليم</span>
+      <h1>كل كليتك،<br /><span class="grad">في مكان واحد.</span></h1>
+      <p>محاضراتك وسكاشنك وامتحاناتك ودكاترتك — مرتبة على سكشنك، وعدّادات حية لأقرب امتحان، ومساعد ذكي يرد عليك من بيانات الكلية الحقيقية.</p>
+      <div class="hero-cta">
+        <button class="btn accent" data-goto="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> اسأل دليلي</button>
+        <button class="btn ghost" data-goto="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> الامتحانات القادمة</button>
+        <button class="btn primary" id="heroRegister"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg> سجّل بكودك</button>
+      </div>
+      <div class="live-clock" id="liveClock"></div>
+    </div>
+
+    <div class="grid c2">
+      <div class="card glass reveal" id="todayCard">
+        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span id="todayTitle">خطة اليوم</span></h3>
+        <p class="sub" id="todaySub"></p>
+        <div id="todayEvents"></div>
+        <div id="nextEventNote" style="margin-top:12px"></div>
+      </div>
+      <div class="card glass reveal" id="examCard">
+        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>أقرب امتحان عملي</h3>
+        <p class="sub">العدّاد بيتحرك لحظة بلحظة</p>
+        <div id="nextExamBox"></div>
+      </div>
+    </div>
+
+    <div id="myCardSlot"></div>
+
+    <h2 class="sec-title reveal">كل اللي البوت بيعمله… هنا</h2>
+    <p class="sec-sub reveal">نفس البيانات ونفس المنطق: 499 طالب في الكشف، 105 محاضرة، 88 سكشن، و12 امتحان عملي — بالمواعيد والدكاترة المصححة من الجدول الرسمي.</p>
+    <div class="grid c3">
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></svg></span>خطة يومك</h3><p class="sub">محاضراتك + سكاشنك في يوم واحد، وبيعرف «بكره عندي ايه؟» وأي يوم تكتبه.</p><button class="btn ghost" data-goto="schedule">افتح جدولي</button></div>
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg></span>عدّاد الامتحانات</h3><p class="sub">12 امتحان عملي من 5 لـ 15 ديسمبر، كل واحد بمكانه ودكاترته وباقي عليه كام يوم.</p><button class="btn ghost" data-goto="exams">شوف الامتحانات</button></div>
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>دكاترة المواد</h3><p class="sub">مين بيدرّس كل مادة في المحاضرات والسكاشن والامتحانات — وابحث باسم أي دكتور.</p><button class="btn ghost" data-goto="doctors">تصفح الدكاترة</button></div>
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></svg></span>السكاشن الـ 88</h3><p class="sub">اختار رقم سكشنك وشوف جدوله كامل: المادة والوقت والقاعة والمعيد.</p><button class="btn ghost" data-goto="sections">افتح السكاشن</button></div>
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></svg></span>عن الكلية</h3><p class="sub">التاريخ والرؤية والرسالة والقيادات والأقسام — من موقع الكلية الرسمي.</p><button class="btn ghost" data-goto="college">اعرف كليتك</button></div>
+      <div class="card glass reveal"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></svg></span>دردشة ذكية</h3><p class="sub">اسأل عن الكلية بصياغتك: «برمجه 2 امتحانها امتى؟» — أو دردش في أي موضوع تاني بنموذج Gemini بمفتاحك الخاص من الإعدادات.</p><button class="btn ghost" data-goto="chat">ابدأ الدردشة</button></div>
+    </div>
+  </section>
+
+  <!-- ============ جدولي ============ -->
+  <section class="view" id="view-schedule">
+    <h2 class="sec-title">جدولي الأسبوعي</h2>
+    <p class="sec-sub" id="schedSub">اختار يوم وشوف محاضراته وسكاشنه. سجّل بياناتك عشان الجدول يتصفّى على سكشنك.</p>
+    <div class="daybar" id="dayBar"></div>
+    <div class="card glass"><div id="dayPlanBox"></div></div>
+    <h2 class="sec-title">الأسبوع كله</h2>
+    <div class="grid c2" id="weekGrid"></div>
+  </section>
+
+  <!-- ============ الامتحانات ============ -->
+  <section class="view" id="view-exams">
+    <h2 class="sec-title">الامتحانات العملية القادمة</h2>
+    <p class="sec-sub">الفرقة الثانية — الفصل الدراسي الأول 2026/2027 · 12 امتحان من السبت 5 ديسمبر لحد الثلاثاء 15 ديسمبر، بالمواعيد وأسماء الدكاترة من الجدول الرسمي.</p>
+    <div class="grid" id="examList" style="grid-template-columns:1fr"></div>
+  </section>
+
+  <!-- ============ السكاشن ============ -->
+  <section class="view" id="view-sections">
+    <h2 class="sec-title">جداول السكاشن</h2>
+    <p class="sec-sub">اختار رقم سكشنك (1 – 11) وشوف مواعيده كاملة بالمادة والمعيد والقاعة — 88 موعد سكشن في الأسبوع.</p>
+    <div class="chips" id="sectionChips"></div>
+    <div class="card glass" style="margin-top:16px"><div id="sectionBox"></div></div>
+  </section>
+
+  <!-- ============ الدكاترة ============ -->
+  <section class="view" id="view-doctors">
+    <h2 class="sec-title">دكاترة المواد</h2>
+    <p class="sec-sub">مين بيدرّس ايه — من جداول المحاضرات والسكاشن والامتحانات. ابحث باسم دكتور أو مادة.</p>
+    <div class="searchbox"><input id="docSearch" type="search" placeholder="ابحث: أحمد الجندي… أو البرمجة…" /></div>
+    <div class="card glass"><div id="docList"></div></div>
+  </section>
+
+  <!-- ============ عن الكلية ============ -->
+  <section class="view" id="view-college">
+    <h2 class="sec-title">كلية التربية النوعية — جامعة بنها</h2>
+    <p class="sec-sub" id="collegeIntro"></p>
+    <div class="grid c3" id="collegeStats"></div>
+    <div class="grid c2">
+      <div class="card glass"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></span>الرؤية والرسالة</h3><p class="sub" style="margin-bottom:8px"><b>الرؤية:</b></p><p id="visionTxt" style="line-height:1.9;color:var(--ink-2);margin:0 0 14px"></p><p class="sub" style="margin-bottom:8px"><b>الرسالة:</b></p><p id="missionTxt" style="line-height:1.9;color:var(--ink-2);margin:0"></p></div>
+      <div class="card glass"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>قيادات الكلية</h3><div id="leadBox"></div></div>
+    </div>
+    <div class="grid c2">
+      <div class="card glass"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4" /> <path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10" /> <path d="M18 5v17" /> <path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6" /> <path d="M6 5v17" /> <circle cx="12" cy="9" r="2" /></svg></span>الأقسام</h3><div class="pill-list" id="deptBox"></div><p class="sub" style="margin-top:16px">مدة الدراسة: <span id="durationTxt"></span> · الموقع: <span id="locTxt"></span></p></div>
+      <div class="card glass"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /> <path d="M13 6h8" /> <path d="M13 12h8" /> <path d="M13 18h8" /></svg></span>أهداف الكلية</h3><ol class="goals" id="goalsBox"></ol></div>
+    </div>
+    <div class="card glass" style="margin-top:18px"><h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg></span>محطات في تاريخ الكلية</h3><div class="timeline" id="historyBox"></div>
+    <p class="sub" style="margin-top:14px">المصدر: <a href="https://fsed.bu.edu.eg/" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">موقع الكلية الرسمي fsed.bu.edu.eg</a></p></div>
+  </section>
+
+  <!-- ============ اسأل دليلي ============ -->
+  <section class="view" id="view-chat">
+    <h2 class="sec-title">اسأل دليلي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></svg></h2>
+    <p class="sec-sub">نفس عقل البوت بوضعين: أسئلة الكلية بيجاوب عليها من بيانات الكلية المدمجة فقط، وأي موضوع تاني بيدردش معاك بحرية بنموذج Gemini وشخصية دليلي المصرية المرحة — والدردشة العامة بتشتغل بمفتاح Gemini بتاعك اللي بتحطه بنفسك في الإعدادات وبيتخزن في متصفحك بس.</p>
+    <div class="card glass chat-shell">
+      <div class="chat-head"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" /></svg></span><div><b>دليلي</b><small id="chatStatus">● متصل — بيجاوب من بيانات الكلية</small></div><button type="button" class="setbtn" id="chatSettingsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg> الإعدادات</button></div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="quick" id="quickBtns"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatText" type="text" placeholder="اسألني أي حاجة… بكره عندي ايه؟" autocomplete="off" />
+        <button type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div>صُنع بحب بواسطة <b>تيفاا السوري</b> — فريق مشروع «دليلي» لدكتور إيهاب · كلية التربية النوعية، جامعة بنها</div>
+    <div class="foot-links">
+      <a href="https://t.me/pxxss" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg> تيليجرام @pxxss</a>
+      <a href="https://wa.me/201007753783" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> واتساب 01007753783</a>
+      <a href="https://fsed.bu.edu.eg/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></svg> موقع الكلية الرسمي</a>
+    </div>
+  </footer>
+</main>
+
+<nav class="tabbar glass" id="tabbar">
+  <button data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>الرئيسية</button>
+  <button data-view="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>جدولي</button>
+  <button data-view="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>الامتحانات</button>
+  <button data-view="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4c-1.5 0-3-.4-4.2-1.1L3 20l1.3-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg>اسأل دليلي</button>
+  <button data-view="college"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M2 11l10-6 10 6z"/></svg>الكلية</button>
+</nav>
+
+<!-- ============ نافذة التسجيل ============ -->
+<div class="modal-veil" id="regVeil">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <h2 id="regTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg> بطاقتك الجامعية</h2>
+    <p class="hint">اكتب كودك الجامعي (8 أرقام) وهنلاقي اسمك في كشف القسم، وبعدين اختار رقم سكشنك — زي تسجيل البوت بالظبط. بياناتك بتتحفظ في متصفحك على جهازك (localStorage) فهنفتحها تلقائياً لما ترجع، ومش بتطلع بره جهازك أبداً.</p>
+    <div class="field">
+      <label for="codeInput">الكود الجامعي</label>
+      <input id="codeInput" inputmode="numeric" maxlength="8" placeholder="مثال: 25180235" />
+    </div>
+    <div class="found" id="foundBox"></div>
+    <div class="field">
+      <label>رقم السكشن (1 – 11)</label>
+      <div class="numgrid" id="sectionGrid"></div>
+    </div>
+    <div class="err" id="regErr"></div>
+    <div class="actions">
+      <button class="btn accent" id="regSave">حفظ بطاقتي</button>
+      <button class="btn ghost" id="regClose">إغلاق</button>
+      <button class="btn ghost" id="regClear" style="color:var(--danger)">مسح بياناتي من المتصفح</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ نافذة الإعدادات (مفتاح Gemini) ============ -->
+<div class="modal-veil" id="setVeil">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg> الإعدادات — مفتاح Gemini</h2>
+    <p class="hint">الدردشة العامة (أي موضوع بره الكلية) بتشتغل بنموذج Gemini بمفتاح API بتاعك إنت. الصق المفتاح هنا — بيتحفظ في متصفحك على جهازك بس (localStorage)، ومش مكتوب أبداً في كود الموقع، ومش بيتبعت لأي مكان غير Google Gemini مباشرة وانت بتستخدم الدردشة. تقدر تجيب مفتاح مجاني من Google AI Studio — والخطوات بالترتيب موجودة تحت على طول.</p>
+    <div class="field">
+      <label for="apiKeyInput">مفتاح Gemini API</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+      <div class="key-state" id="keyState"></div>
+    </div>
+    <div class="steps">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg> ازاي تجيب مفتاح Gemini؟ — 5 خطوات بسيطة</h3>
+      <ol>
+        <li>افتح موقع <b>Google AI Studio</b> من الزر اللي تحت.</li>
+        <li>سجّل دخول بحساب جوجل بتاعك (نفس حساب الجيميل).</li>
+        <li>من القايمة اللي على الشمال دوس <b>Get API key</b>.</li>
+        <li>دوس <b>Create API key</b> واختار مشروع جوجل — أو اعمل مشروع جديد — والمفتاح هيتولّد فوراً.</li>
+        <li>انسخ المفتاح، وارجع هنا والصقه في خانة «مفتاح Gemini API» اللي فوق، ودوس «حفظ المفتاح».</li>
+      </ol>
+      <a class="btn accent" href="https://aistudio.google.com" target="_blank" rel="noopener">افتح Google AI Studio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icn"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+    </div>
+    <div class="err" id="setErr"></div>
+    <div class="actions">
+      <button class="btn accent" id="setSave">حفظ المفتاح</button>
+      <button class="btn ghost" id="setClear" style="color:var(--danger)">حذف المفتاح</button>
+      <button class="btn ghost" id="setClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const DATA = {"lectures":[{"d":"السبت","t":"9:00 - 10:00","s":"علم نفس النمو","i":"أ.م.د/ أمل السعيد","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"10:00 - 11:00","s":"تصميم المواقع الإلكترونية","i":"أ.د/ هاني أبو الفتوح","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"11:00 - 12:00","s":"إنتاج برامج الفيديو","i":"أ.م.د/ غادة عبد الحميد","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"12:00 - 13:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"أ.م.د/ هبة حسين","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"13:00 - 14:00","s":"البرمجة (2)","i":"أ.م.د/ إيهاب سعد","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"14:00 - 15:00","s":"التعليم/التدريس المصغر (تخصص)","i":"أ.د/ هاني أبو الفتوح، د/ أسماء مختار","r":"المدرج المتوسط بكلية حقوق"},{"d":"السبت","t":"15:00 - 17:00","s":"تاريخ التربية ونظام التعليم في مصر","i":"د/ وفاء","r":"المدرج المتوسط بكلية حقوق"},{"d":"الأحد","t":"9:00 - 10:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو (مجموعة 11)"},{"d":"الأحد","t":"9:00 - 10:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 9)"},{"d":"الأحد","t":"9:00 - 10:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 12)"},{"d":"الأحد","t":"9:00 - 10:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 10)"},{"d":"الأحد","t":"9:00 - 10:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 8)"},{"d":"الأحد","t":"9:00 - 10:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 1)"},{"d":"الأحد","t":"10:00 - 11:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو (مجموعة 12)"},{"d":"الأحد","t":"10:00 - 11:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 8)"},{"d":"الأحد","t":"10:00 - 11:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 10)"},{"d":"الأحد","t":"10:00 - 11:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 11)"},{"d":"الأحد","t":"10:00 - 11:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 9)"},{"d":"الأحد","t":"10:00 - 11:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 2)"},{"d":"الأحد","t":"11:00 - 12:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو (مجموعة 8)"},{"d":"الأحد","t":"11:00 - 12:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 12)"},{"d":"الأحد","t":"11:00 - 12:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 11)"},{"d":"الأحد","t":"11:00 - 12:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 9)"},{"d":"الأحد","t":"11:00 - 12:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 10)"},{"d":"الأحد","t":"11:00 - 12:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 3)"},{"d":"الأحد","t":"12:00 - 13:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو (مجموعة 9)"},{"d":"الأحد","t":"12:00 - 13:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 10)"},{"d":"الأحد","t":"12:00 - 13:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 8)"},{"d":"الأحد","t":"12:00 - 13:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 12)"},{"d":"الأحد","t":"12:00 - 13:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 11)"},{"d":"الأحد","t":"12:00 - 13:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 4)"},{"d":"الأحد","t":"13:00 - 14:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو (مجموعة 10)"},{"d":"الأحد","t":"13:00 - 14:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 11)"},{"d":"الأحد","t":"13:00 - 14:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 9)"},{"d":"الأحد","t":"13:00 - 14:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 8)"},{"d":"الأحد","t":"13:00 - 14:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 12)"},{"d":"الأحد","t":"13:00 - 14:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 5)"},{"d":"الأحد","t":"14:00 - 15:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 4)"},{"d":"الأحد","t":"14:00 - 15:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 6)"},{"d":"الأحد","t":"15:00 - 16:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102 (مجموعة 5)"},{"d":"الأحد","t":"15:00 - 16:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3 (مجموعة 7)"},{"d":"الثلاثاء","t":"9:00 - 10:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 12)"},{"d":"الثلاثاء","t":"9:00 - 10:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101 (مجموعة 8)"},{"d":"الثلاثاء","t":"9:00 - 10:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 9)"},{"d":"الثلاثاء","t":"10:00 - 11:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 11)"},{"d":"الثلاثاء","t":"10:00 - 11:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101 (مجموعة 9)"},{"d":"الثلاثاء","t":"10:00 - 11:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 8)"},{"d":"الثلاثاء","t":"11:00 - 12:00","s":"حاسب آلي (نوافذ)","i":"أ.م.د/ سليمان جمعة","r":"مدرج 2"},{"d":"الثلاثاء","t":"12:00 - 13:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 9)"},{"d":"الثلاثاء","t":"12:00 - 13:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101 (مجموعة 10)"},{"d":"الثلاثاء","t":"12:00 - 13:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 12)"},{"d":"الثلاثاء","t":"13:00 - 14:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 8)"},{"d":"الثلاثاء","t":"13:00 - 14:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101 (مجموعة 11)"},{"d":"الثلاثاء","t":"13:00 - 14:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 10)"},{"d":"الثلاثاء","t":"14:00 - 15:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 10)"},{"d":"الثلاثاء","t":"14:00 - 15:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101 (مجموعة 12)"},{"d":"الثلاثاء","t":"14:00 - 15:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 11)"},{"d":"الثلاثاء","t":"15:00 - 16:00","s":"تصميم المواقف التعليمية","i":"أ.د/ نبيل السيد","r":"مدرج 2"},{"d":"الخميس","t":"9:00 - 10:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 5)"},{"d":"الخميس","t":"9:00 - 10:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 7)"},{"d":"الخميس","t":"9:00 - 10:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 2)"},{"d":"الخميس","t":"9:00 - 10:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205 (مجموعة 6)"},{"d":"الخميس","t":"9:00 - 10:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 1)"},{"d":"الخميس","t":"9:00 - 10:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 3)"},{"d":"الخميس","t":"9:00 - 10:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 4)"},{"d":"الخميس","t":"10:00 - 11:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 7)"},{"d":"الخميس","t":"10:00 - 11:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 4)"},{"d":"الخميس","t":"10:00 - 11:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 1)"},{"d":"الخميس","t":"10:00 - 11:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205 (مجموعة 3)"},{"d":"الخميس","t":"10:00 - 11:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 2)"},{"d":"الخميس","t":"10:00 - 11:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 5)"},{"d":"الخميس","t":"10:00 - 11:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 6)"},{"d":"الخميس","t":"11:00 - 12:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 2)"},{"d":"الخميس","t":"11:00 - 12:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 1)"},{"d":"الخميس","t":"11:00 - 12:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 4)"},{"d":"الخميس","t":"11:00 - 12:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205 (مجموعة 7)"},{"d":"الخميس","t":"11:00 - 12:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 3)"},{"d":"الخميس","t":"11:00 - 12:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 6)"},{"d":"الخميس","t":"11:00 - 12:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 5)"},{"d":"الخميس","t":"12:00 - 13:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 6)"},{"d":"الخميس","t":"12:00 - 13:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 5)"},{"d":"الخميس","t":"12:00 - 13:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 3)"},{"d":"الخميس","t":"12:00 - 13:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205 (مجموعة 2)"},{"d":"الخميس","t":"12:00 - 13:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 4)"},{"d":"الخميس","t":"12:00 - 13:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 1)"},{"d":"الخميس","t":"12:00 - 13:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 7)"},{"d":"الخميس","t":"13:00 - 14:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 4)"},{"d":"الخميس","t":"13:00 - 14:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 6)"},{"d":"الخميس","t":"13:00 - 14:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 7)"},{"d":"الخميس","t":"13:00 - 14:00","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205 (مجموعة 1)"},{"d":"الخميس","t":"13:00 - 14:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 5)"},{"d":"الخميس","t":"13:00 - 14:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 2)"},{"d":"الخميس","t":"13:00 - 14:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 3)"},{"d":"الخميس","t":"14:00 - 15:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 1)"},{"d":"الخميس","t":"14:00 - 15:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 3)"},{"d":"الخميس","t":"14:00 - 15:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 5)"},{"d":"الخميس","t":"14:00 - 15:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 6)"},{"d":"الخميس","t":"14:00 - 15:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 7)"},{"d":"الخميس","t":"14:00 - 15:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 2)"},{"d":"الخميس","t":"15:00 - 16:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو (مجموعة 3)"},{"d":"الخميس","t":"15:00 - 16:00","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 3 (مجموعة 2)"},{"d":"الخميس","t":"15:00 - 16:00","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1 (مجموعة 6)"},{"d":"الخميس","t":"15:00 - 16:00","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2 (مجموعة 7)"},{"d":"الخميس","t":"15:00 - 16:00","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101 (مجموعة 4)"},{"d":"الخميس","t":"15:00 - 16:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102 (مجموعة 1)"}],"sections":[{"n":1,"d":"الأحد","t":"9:00 - 9:45","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو"},{"n":4,"d":"الأحد","t":"9:00 - 9:45","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":7,"d":"الأحد","t":"9:00 - 9:45","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":3,"d":"الأحد","t":"9:00 - 9:45","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":2,"d":"الأحد","t":"9:00 - 9:45","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":6,"d":"الأحد","t":"9:00 - 9:45","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":2,"d":"الأحد","t":"9:50 - 10:35","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو"},{"n":5,"d":"الأحد","t":"9:50 - 10:35","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":1,"d":"الأحد","t":"9:50 - 10:35","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":1,"d":"الأحد","t":"9:50 - 10:35","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":3,"d":"الأحد","t":"9:50 - 10:35","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":7,"d":"الأحد","t":"9:50 - 10:35","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":3,"d":"الأحد","t":"10:40 - 11:25","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو"},{"n":2,"d":"الأحد","t":"10:40 - 11:25","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":9,"d":"الأحد","t":"10:40 - 11:25","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":5,"d":"الأحد","t":"10:40 - 11:25","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":4,"d":"الأحد","t":"10:40 - 11:25","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":8,"d":"الأحد","t":"10:40 - 11:25","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":4,"d":"الأحد","t":"11:30 - 12:15","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو"},{"n":1,"d":"الأحد","t":"11:30 - 12:15","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":8,"d":"الأحد","t":"11:30 - 12:15","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":2,"d":"الأحد","t":"11:30 - 12:15","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":5,"d":"الأحد","t":"11:30 - 12:15","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":9,"d":"الأحد","t":"11:30 - 12:15","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":5,"d":"الأحد","t":"12:20 - 13:05","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"قاعة الاستديو"},{"n":3,"d":"الأحد","t":"12:20 - 13:05","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":11,"d":"الأحد","t":"12:20 - 13:05","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":4,"d":"الأحد","t":"12:20 - 13:05","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":1,"d":"الأحد","t":"12:20 - 13:05","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":10,"d":"الأحد","t":"12:20 - 13:05","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":10,"d":"الأحد","t":"13:10 - 13:55","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 102"},{"n":11,"d":"الأحد","t":"13:10 - 13:55","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"معمل 3"},{"n":3,"d":"الثلاثاء","t":"9:00 - 10:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":1,"d":"الثلاثاء","t":"9:00 - 10:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101"},{"n":2,"d":"الثلاثاء","t":"9:00 - 10:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":1,"d":"الثلاثاء","t":"10:00 - 11:00","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":2,"d":"الثلاثاء","t":"10:00 - 11:00","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101"},{"n":3,"d":"الثلاثاء","t":"10:00 - 11:00","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":5,"d":"الثلاثاء","t":"12:00 - 12:45","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":3,"d":"الثلاثاء","t":"12:00 - 12:45","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101"},{"n":4,"d":"الثلاثاء","t":"12:00 - 12:45","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":2,"d":"الثلاثاء","t":"12:45 - 13:35","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":4,"d":"الثلاثاء","t":"12:45 - 13:35","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101"},{"n":5,"d":"الثلاثاء","t":"12:45 - 13:35","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":4,"d":"الثلاثاء","t":"13:40 - 14:35","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":5,"d":"الثلاثاء","t":"13:40 - 14:35","s":"حاسب آلي (نوافذ)","i":"م/م رانيا طه","r":"قاعة 101"},{"n":1,"d":"الثلاثاء","t":"13:40 - 14:35","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":10,"d":"الخميس","t":"9:00 - 9:45","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":6,"d":"الخميس","t":"9:00 - 9:45","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":9,"d":"الخميس","t":"9:00 - 9:45","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":1,"d":"الخميس","t":"9:00 - 9:45","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205"},{"n":8,"d":"الخميس","t":"9:00 - 9:45","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":7,"d":"الخميس","t":"9:00 - 9:45","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":11,"d":"الخميس","t":"9:00 - 9:45","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":11,"d":"الخميس","t":"9:50 - 10:35","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":7,"d":"الخميس","t":"9:50 - 10:35","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":10,"d":"الخميس","t":"9:50 - 10:35","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":2,"d":"الخميس","t":"9:50 - 10:35","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205"},{"n":9,"d":"الخميس","t":"9:50 - 10:35","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":8,"d":"الخميس","t":"9:50 - 10:35","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":6,"d":"الخميس","t":"9:50 - 10:35","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":6,"d":"الخميس","t":"10:40 - 11:25","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":8,"d":"الخميس","t":"10:40 - 11:25","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":11,"d":"الخميس","t":"10:40 - 11:25","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":3,"d":"الخميس","t":"10:40 - 11:25","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205"},{"n":10,"d":"الخميس","t":"10:40 - 11:25","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":9,"d":"الخميس","t":"10:40 - 11:25","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":7,"d":"الخميس","t":"10:40 - 11:25","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":7,"d":"الخميس","t":"11:30 - 12:15","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":9,"d":"الخميس","t":"11:30 - 12:15","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":6,"d":"الخميس","t":"11:30 - 12:15","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":4,"d":"الخميس","t":"11:30 - 12:15","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205"},{"n":11,"d":"الخميس","t":"11:30 - 12:15","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":10,"d":"الخميس","t":"11:30 - 12:15","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":8,"d":"الخميس","t":"11:30 - 12:15","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":8,"d":"الخميس","t":"12:20 - 13:05","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":10,"d":"الخميس","t":"12:20 - 13:05","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":7,"d":"الخميس","t":"12:20 - 13:05","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":5,"d":"الخميس","t":"12:20 - 13:05","s":"التعليم/التدريس المصغر (تخصص)","i":"م/م ياسمين عبد الرحمن","r":"قاعة 205"},{"n":6,"d":"الخميس","t":"12:20 - 13:05","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":11,"d":"الخميس","t":"12:20 - 13:05","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":9,"d":"الخميس","t":"12:20 - 13:05","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"},{"n":9,"d":"الخميس","t":"13:10 - 13:55","s":"إنتاج برامج الفيديو","i":"أ/ شاهندة محمد","r":"قاعة الاستديو"},{"n":11,"d":"الخميس","t":"13:10 - 13:55","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"م/م أحمد الشحات","r":"معمل 2"},{"n":8,"d":"الخميس","t":"13:10 - 13:55","s":"البرمجة (2)","i":"أ/ محمد أحمد","r":"معمل 1"},{"n":7,"d":"الخميس","t":"13:10 - 13:55","s":"تصميم المواقع الإلكترونية","i":"م/م أسماء حمدي","r":"معمل 2"},{"n":6,"d":"الخميس","t":"13:10 - 13:55","s":"تصميم المواقف التعليمية","i":"م/م إسراء هشام","r":"قاعة 101"},{"n":10,"d":"الخميس","t":"13:10 - 13:55","s":"علم نفس النمو","i":"م/م ليلي البنداري","r":"قاعة 102"}],"exams":[{"date":"2026-12-05","day":"السبت","s":"تطبيقات العروض التقديمية (خارجيين)","i":"أ.م.د/ أحمد الجندي، م/م رانيا طه","r":"قاعة المكتب","t":"11:00 صباحاً"},{"date":"2026-12-06","day":"الأحد","s":"إنتاج ومعالجة الصور والرسومات الرقمية","i":"أ.م.د/ هبة حسين، م/م أحمد الشحات","r":"قاعة 101","t":"9:00 صباحاً"},{"date":"2026-12-07","day":"الاثنين","s":"علم نفس النمو","i":"د/ أمل السعيد، م/م ليلى البنداري","r":"قاعة 205","t":"10:00 صباحاً"},{"date":"2026-12-08","day":"الثلاثاء","s":"إنتاج برامج الفيديو","i":"أ.م.د/ شحاتة عبد الحميد، أ/ شاهندة محمد","r":"مدرج 2 + مدرج 3","t":"9:00 صباحاً"},{"date":"2026-12-09","day":"الأربعاء","s":"البرمجة (2)","i":"أ.م.د/ إيهاب سعد، أ/ محمد أحمد","r":"مدرج 2 + مدرج 3","t":"1:00 ظهراً"},{"date":"2026-12-09","day":"الأربعاء","s":"صيانة الحاسب الآلي (خارجيين)","i":"أ.م.د/ إيهاب سعد، أ/ شاهندة محمد","r":"قاعة المكتب","t":"12:00 ظهراً"},{"date":"2026-12-10","day":"الخميس","s":"تدريس مصغر","i":"د/ أسماء مختار، م.م/ ياسمين عبد الرحمن","r":"مدرج 2 + مدرج 3","t":"9:00 صباحاً"},{"date":"2026-12-12","day":"السبت","s":"حاسب آلي (نوافذ)","i":"أ.م.د/ سليمان جمعة، م/م رانيا طه","r":"مدرج 2 + مدرج 3","t":"1:00 ظهراً"},{"date":"2026-12-12","day":"السبت","s":"شبكات الحاسب الآلي (خارجيين)","i":"أ.م.د/ سليمان جمعة، د/ دعاء جوزيف","r":"قاعة المكتب","t":"12:00 ظهراً"},{"date":"2026-12-13","day":"الأحد","s":"تصميم المواقف التعليمية","i":"أ.م.د/ نبيل السيد، م/م إسراء هشام","r":"مدرج 2 + مدرج 3","t":"10:00 صباحاً"},{"date":"2026-12-14","day":"الاثنين","s":"تصميم المواقع الإلكترونية","i":"أ.م.د/ هاني أبو الفتوح، م/م أسماء حمدي","r":"مدرج 2 + مدرج 3","t":"1:00 ظهراً"},{"date":"2026-12-15","day":"الثلاثاء","s":"التربية العملية","i":"لجنة الممتحنين","r":"مدرج 2","t":"9:00 صباحاً"}],"students":[["23181407","محمد بشير عبدالحليم رمضان عماره"],["23181425","مرام سليمان فتحى سليمان حواش"],["23181426","مروان ياسر محمد صابر على الدجوى"],["23181514","نور احمد احمد ابراهيم عبدالباقى"],["23181954","شريف شعبان عبدالحميد ابراهيم"],["24180180","ايه اسامه محروس طه نور الدين السطيحة"],["24180292","جنى نهاد شاكر حامد عمرو"],["24180328","حبيبه عاطف جوده رزق رمضان"],["24180367","خالد سمير مرسى عبدالعزيز مرسى"],["24180532","زياد سعيد ابراهيم الدسوقى"],["24180598","سليم جمال سليمان احمد محمد"],["24180738","شيماء نبيل مصطفى حسني مصطفى"],["24180983","محمد عصام عبدالخالق محمد الفقى"],["24181111","مريم ممدوح محمود مصطفى يونس"],["24181129","مصطفى محمود داود العزب محمد"],["24181130","مصطفى ممدوح ذكى عبدالغفار"],["24181236","منه حمدى محمد حسن عبدربه"],["24181248","منه نبراوى محمد علوان اسماعيل"],["24181446","يارا على سالم سالم على"],["24181487","يوسف احمد عبدالشافى عليوه عبدالشافي"],["24181513","يوسف محمد احمد الضعيف سليمان"],["24181647","احمد طارق صالح عبدالجليل محمد"],["24182237","مازن حسنين عبدالخالق حسنين"],["24182302","محمد يوسف محمد حامد محمد"],["24182399","ملك عادل حسين سليمان عبدالحميد"],["24182435","منة فرج محمد حسن على"],["24182639","يوسف ممتاز صالح عواد احمد"],["24182775","آلاء محمود محمد عبدالحافظ عبده"],["24182799","حنان وليد محمد عبدالرحمن"],["24182801","خديجة احمد محمود عبدالقادر"],["24182833","شهد حامد احمد عبدالوهاب احمد الخليفه"],["24182837","شيماء وليد محمد غريب سليم"],["24182857","محمد جادالكريم يوسف عثمان"],["24182861","محمد سيد عبدالمنعم محمد"],["24182874","مريم ممدوح عبدالقادر عبدالقادر احمد"],["24182882","منة الله رفعت كامل محمد منصور شرع الله"],["24183193","اسراء ناصف عبدالمنعم عبدالحميد سعودى"],["24188631","بسام بن يحيى بن خميس الغيلانى"],["24188642","سليم نزيه عبدالسميع عبدالسالم"],["25180008","احمد كمال عبدالحي ابو العزم محمد"],["25180010","احمد محمود عبد الفتاح محمود احمد"],["25180011","احمد نبيل السعيد ابراهيم رضوان"],["25180013","اسراء وائل محمد امين محمد سالم"],["25180014","اسالم صالح طه محمد رمضان"],["25180015","اسماء عبدالقادر محمود عبدالقادر"],["25180016","اسماء عمرو محمد حافظ ابراهيم الاسود"],["25180021","آلاء محمد معوض ابو العال محمد"],["25180024","امانى عونى محمد فوزى يوسف القطان"],["25180028","اميره سالمه حامد محمود ابراهيم"],["25180029","اميره محمد بيومي شحات كساب"],["25180033","انس محمد محمد عزت عبدالحميد ابراهيم"],["25180034","اياد كريم احمد احمد الخوانكى"],["25180036","ايمان بالل صابر عبدالفتاح محمد بهلول"],["25180037","ايمان طه عوض طه"],["25180038","ايمان عبدالحكيم عبدالرازق عبدالحميد بركات"],["25180039","ايمان يحيى محمد عزت عبدالصادق"],["25180040","ايه سعيد سيد اسماعيل جبر"],["25180044","بسمله صابر هيبه صابر هيبه"],["25180050","تقى ابراهيم عبدالعال محمد عبدالعال"],["25180052","جانا محمد عزت عبدالعزيز عبد الفتاح"],["25180056","جنى طه محمد عزت احمد سالم"],["25180059","جنى عمرو مسعد عبدالواحد محمد"],["25180061","حازم جمال سيف النصر يوسف"],["25180065","حبيبه نبيل حسني رمضان عفيفى"],["25180067","حسن احمد حسن احمد احمد عامر"],["25180069","حنين السيد عيسى ابراهيم علي موسى"],["25180070","حنين حسن عبدالعليم حسن عفيفى"],["25180071","حنين نبيل جالل سليمان عبدالرحمن"],["25180073","خلود هانن صالح عبدالهادى السمان"],["25180074","داليا محمد علي محمد علي سراج الدين"],["25180075","داليا محمود لطفى محمد"],["25180079","رؤى احمد محمد مختار محمد الجندى"],["25180084","رحمه ابوسريع متولى محمد ابوسريع"],["25180086","رحمه ناصر عبدالفتاح محمد عوض"],["25180089","رغده محمد عبدالله ابراهيم خضر"],["25180091","رقية اشرف محمود محمد اليمانى"],["25180093","رقيه محمد رشاد احمد عبدالعزيز"],["25180094","رقيه محمد سعيد محمود عيد"],["25180095","رنا محمد رجب حسني حسن"],["25180097","رودينه احمد عبدالحميد محمد الصالح"],["25180101","ريم عبدالله شحاته عبدالوهاب حسن صبره"],["25180102","ريم ممدوح علي محمد حسني"],["25180103","زياد السيد فتح عبدالرازق مرسى"],["25180104","زياد مسعد محمد عبدالوهاب احمد"],["25180107","زينب خالد محمد حسين زياده"],["25180108","زينب سعيد الصغير محمد حجاب"],["25180109","زينب محمد محمد عبدالمؤمن مطر"],["25180110","سارة محمود ابراهيم ابوالعال محمد"],["25180111","سارة مختار محمد محمد السيد"],["25180118","سامي سمير سامي عبدالمالك ابراهيم"],["25180123","سعيد امام سعيد محمد امام خطاب"],["25180124","سليم سامي معوض محمد السيد"],["25180126","سليم عادل عبدالمحسن مبروك"],["25180130","سليم مدحت السيد نصر علي"],["25180131","سما طارق احمد عبد ربه أحمد"],["25180132","سما محمد فكرى عبدالحميد يوسف"],["25180133","سما هانن عبدالله البكرى قاسم"],["25180134","سما وليد شوقى فهيم عبدالقادر"],["25180136","سميه سامي حسين حسن محمد"],["25180137","سهيلة عبد ربه حكمت رزق عبدربه"],["25180138","شاهندا عالءالدين عبدالعظيم زايد"],["25180139","شذى هانن عبدالمقصود سالم عبدالمقصود"],["25180140","شروق حمدى شحاتة عبدالحليم فايد"],["25180141","شروق عاطف صالح احمد محمد"],["25180142","شروق عماد صبرى محمد ابواليزيد خاطر"],["25180143","شهد احمد السيد محمد منير"],["25180148","شهد عبدالرحمن السيد عبدالرحمن"],["25180153","شهد عواد علي محمود الحشاش"],["25180154","شهد محمد سيد محمود عبدالهادى"],["25180155","شهد محمد عبدالمقصود الشحات عبدالمقصود"],["25180157","صفاء حسن محمد الحسينى محمد غالب"],["25180158","صالح الدين محمد صالح الدين طه رضوان"],["25180159","ضح عبدالفتاح محمود حسن حجاب"],["25180162","عبدالرحمن احمد متولى ابو زيد"],["25180163","عبدالرحمن رضا عبدالرحمن عبدالسالم الدهان"],["25180165","عبدالله حسام عبدالله محمد بركات"],["25180166","عبدالله مجدى يحيى عطية"],["25180168","عبدالله وحيد محمد مرسى يوسف الحضرى"],["25180170","عزيزة يحيى عبدالفتاح عبدالبديع السيد"],["25180172","عفاف ياسر عبدالعاطى عبدالعزيز رحال"],["25180184","فاطمة متولى عبدالعال ابراهيم اسماعيل"],["25180185","فاطمة محمد عبدالرحمن محمد عبدالرحمن"],["25180190","فاطمه محمد علي امين عبدالعال المرزوقى"],["25180192","فرح محمد رمضان أحمد يوسف"],["25180193","فرح مسعد كامل عبدربه احمد"],["25180194","فرح ناجى محمد خليل محمد سيد احمد"],["25180198","كوثر محمد عبدالرحمن محمد صبيح"],["25180200","ليلى محمد ابراهيم عبدالعظيم حسانين"],["25180201","ماجد محمد ابراهيم ابراهيم محمد العسال"],["25180204","مازن اسامة عبدالمنعم عبدالمنعم شمعون"],["25180206","محمد اسالم سرور عبدالحليم راشد"],["25180207","محمد السيد السيد جاويش خاطر"],["25180212","مديحه حسين عباس محمد سيف الدين"],["25180213","مرام عبدالمطلب عطيه الجالى عبدالسميع"],["25180214","مريم ابراهيم احمد غنيمي الصباحي"],["25180216","مريم احمد سمير سعد"],["25180217","مريم احمد عويس احمد عويس"],["25180219","مريم رزق احمد عبدالدايم احمد"],["25180221","مريم عالء رمضان حسن عليوة"],["25180222","مريم عماد حمدى ابو السعود على"],["25180224","مريم عيد رجب بيومى طوخي"],["25180228","مريم هيثم ابراهيم الدسوقى عيد احمد"],["25180230","مريم ياسر احمد عدوى دوام"],["25180231","مصطفى السيد عبدالفتاح عبداللطيف حسن"],["25180235","مصطفى عبدالرحمن صلاح عبدالرحمن"],["25180236","مصطفى عبدالاله عبدالباسط عبدالاله مصطفى"],["25180240","ملك احمد وصفى عبدالرشيد السباعى هيكل"],["25180241","ملك السيد شاهين السيد شبانه"],["25180246","ملك محمد عبدالباسط محمد على"],["25180247","ملك محمدى ابراهيم محمدى شهاب الدين"],["25180252","منة صبحى حسنى محمد حسن"],["25180253","منه الله احمد سالم سالم بندق"],["25180256","منه الله عمر احمد محمود احمد"],["25180258","منه وليد صالح حسين محمد"],["25180259","مى مجدى عبدالحليم محمد عطا الله"],["25180262","نادية محمد احمد محمد حمد"],["25180264","نبيهه عاطف صالح احمد محمد"],["25180270","ندى وحيد كامل عبدالرحمن سالم"],["25180271","ندي نصر سعيد نصر محمد"],["25180275","نهي سالمة حسن سالمه حسن"],["25180284","نورهان محمد رزق محمد إبراهيم"],["25180285","نيره عالء الدين محمد نجيب عبدالغفار ابراهيم"],["25180288","هاجر حسين سيد حسن سيد احمد"],["25180289","هاجر سامح صالح الدين محمد السيد"],["25180294","هدير فوزى عبدالمنعم عبدالفتاح منصور"],["25180295","هنا عبدالبديع فهمى زين ابوجبل"],["25180299","وعد طارق محمد انور محمد"],["25180300","وفاء مجدي سيد محمد ابراهيم رافع"],["25180302","ياسمين انور عبدالمجيد محمود الشرقاوى"],["25180305","يمنى هانى ابراهيم الشحات عبدالرسول"],["25180307","يوسف كمال الدين خاطر يوسف"],["25180308","يوسف وليد ابومسلم محمدى على"],["25180361","ابتسام السيد رزق محمد"],["25180378","احمد اسامة درويش حسن الزيات"],["25180381","احمد السيد احمد عبدالوهاب محمد"],["25180383","احمد ايمن احمد ابراهيم محمد سعيد"],["25180405","احمد شوقى شحاته علي سعد حسين"],["25180413","احمد عاطف صالح سالم ابراهيم"],["25180416","احمد عبدالغنى عبدالسالم عبدالغنى"],["25180425","احمد كامل حلىم كامل علي"],["25180474","اسراء رضوان ابراهيم اسماعيل غانم"],["25180483","اسراء محمد السيد ابراهيم محمد"],["25180484","اسراء محمد بيومي سعدالدين عوف"],["25180508","اسماء حسن عبدالمحسن حسن علي"],["25180522","اسماء عبدالحميد عبدالجليل عبدالرازق حموده"],["25180529","اسماء محمد محمدى محمد علي"],["25180552","آلاء عزت السعدى عواد ابو عيسى"],["25180560","آلاء منير محمد مرسي"],["25180573","امانى اشرف عبدالوهاب عفيفى وهدان"],["25180577","امل بكرى محمد احمد سليمان"],["25180583","امنيه ايهاب عبدالسميع عبدالله عبدالرحمن"],["25180586","امنيه سمير خيرى بندارى منيسى"],["25180592","اميره السيد عبدالجليل السيد حساني"],["25180600","اميره صالح عربي عبدالغفار سعد"],["25180617","انجى ماجد عنتر محمود"],["25180666","ايه عبدالرحمن عدالن محمد عبدالعال"],["25180668","ايه عماد قطب السيد جوده"],["25180680","بثينه رزق حسني ابراهيم محمد"],["25180681","بثينه فايز عبدالهادى عبدالخالق حجاج"],["25180745","بسنت هادي عبدالمنعم محمود عبدالجليل"],["25180747","بالل احمد عبدالدايم حسن خليفه"],["25180764","تقى احمد عبدالخير ابوالخير ابوقوره"],["25180766","تقى سيد شعبان محمد حسين"],["25180772","تقى محمد يونس سيد احمد عسكر"],["25180776","ثريا وليد سعيد ابراهيم عبدالمجيد"],["25180787","جميله محمد علي حفنى السيد"],["25180788","جميله مصطفى احمد محمد عواد النجار"],["25180793","جنا محمود محمد محمود ابراهيم سيد احمد"],["25180801","جنه اسامة حسن عبدالخالق سالمة"],["25180815","جنى اسامة عبدالله يسن"],["25180898","حبيبه عاطف احمد سالم محمد"],["25180930","حسن السيد حسن فرحات عبدالمجيد"],["25180935","حسن وهبة احمد علي الخواجه"],["25180936","حسناء احمد حسن معوض حسن"],["25180940","حسني محمد حسني محمد"],["25181042","رحمه جودة مسعد جوده عبدالصادق مبارك"],["25181044","رحمه شكرى عيد عبدالغنى عبدالجواد"],["25181047","رحمه فرحات مصلح سعيد"],["25181060","رغد سالم عبدالفتاح عبد ربه سالم"],["25181062","رغد هشام حامد عبدالدايم حامد"],["25181069","رقيه سمير احمد فرج احمد"],["25181080","رنا وائل محمد حافظ محمد"],["25181089","روان امام السيد السيد احمد عطا الله"],["25181090","روان ايمن محمود خضر علي"],["25181095","روان عاطف عبدالسميع عبدالحميد قويدر"],["25181096","روان عبدالعظيم عبدالفتاح السيد بدوى"],["25181108","روان وليد سعيد محمد حفنى"],["25181111","روتاج اشرف عبدالحميد عبدالعزيز الزتحرى"],["25181122","روضه ناصر محمد حسن محمد"],["25181125","رومانى وحيد كمال جهران"],["25181156","زياد احمد السيد احمد محمود"],["25181188","زينب محمد بيومي محمود اسماعيل شامه"],["25181195","سارة عادل احمد احمد السيد راشد"],["25181196","سارة عبدالكريم عطية عبدالكريم"],["25181199","سارة محمود فتحي عبدالهادى ربيع"],["25181204","ساره اسامه شوكت عفيفى عبدالحميد"],["25181209","ساره حسن محمود حسن عبدالله"],["25181210","ساره خالد جابر عبدالهادى عامر"],["25181215","ساره سمير ابراهيم محمد عبدالوهاب"],["25181240","سامح تهام السيد تهام السيد"],["25181249","سبا حسام الدين علي محمد علي"],["25181259","سالمة يحيى محمد سالمه محمد"],["25181289","سليم محمد عبدالله عليوة عبدالعزيز"],["25181309","سما احمد ابوالسعود شفيق عامر"],["25181341","سندس اشرف محمد جمعه حمزه"],["25181345","سندس فراج محمد عبدالرحمن"],["25181393","شروق محمد احمد فؤاد محمد"],["25181454","شهد كمال رشاد كمال المحالوي"],["25181473","شهد هشام محمد عبدالعزيز احمد"],["25181478","شهندة وائل محمد صابر مرسى"],["25181482","شيماء احمد عبدالشافى معوض"],["25181488","شيماء عصام ناصر احمد موسى"],["25181492","شيماء ناصر كرمانى ابراهيم ابوشحاتة"],["25181497","صباح السيد حلىم الدسوقى جادو"],["25181511","ضح ابراهيم هدايه محمد حسان"],["25181541","عبدالحميد محمد عبدالحميد محمد عبدالحميد"],["25181546","عبدالرحمن جمال محمد اسماعيل مصطفى"],["25181550","عبدالرحمن خالد عبدالحميد احمد مرزوق"],["25181552","عبدالرحمن خليل رمضان خليل رمضان"],["25181553","عبدالرحمن رمضان صبح عبدالغنى محمد"],["25181563","عبدالرحمن عوض الديساوى ابراهيم الصعيدى"],["25181572","عبدالعزيز عادل عبدالعزيز عبده"],["25181573","عبدالفتاح مجدى عبدالفتاح زايد محمد"],["25181584","عبدالله عياد عويس محمد السيد"],["25181598","عزه رضا عبدالقادر عبدالعظيم عيسى"],["25181626","عمر سالم سويلم البطل"],["25181636","عمر محمد رمضان عبدالخالق مصيلح"],["25181641","عمر محمد عبدالعزيز مهنى عبدالعزيز"],["25181678","فاطمة حسن احمد عبدالله"],["25181679","فاطمة حمدى صبح محمد عبدالسالم"],["25181700","فاطمه شاكر محمد عبدالرحمن الدسوقى"],["25181714","فاطمه هانن فتح محمد حسني"],["25181717","فايزه احمد عبدالعليم عبدالاله حسن"],["25181735","فوزية كريم عزت عبدالرحمن الموجى"],["25181749","كريم محمد فوزى عواد سالم"],["25181785","ماجد محمود محمد محمود الشعراوى"],["25181786","مارتينا عريان فتحى مترى سعيد"],["25181802","محمد ابراهيم محمد محمد ابراهيم ناجي"],["25181806","محمد احمد عبدالوهاب محمد عبد القوى"],["25181813","محمد احمد محمد محمد بيومى عفيفى"],["25181817","محمد اشرف راشد بخيت حسين"],["25181835","محمد حمدى عبدالعظيم على احمد فرج"],["25181838","محمد خليل رشاد خليل امام"],["25181865","محمد عادل على اسماعيل محمد حديد"],["25181869","محمد عباس عربى عباس محمد"],["25181874","محمد عبداللطيف عبدالفتاح عبدالوهاب طه"],["25181898","محمد محمود السيد محمود شويته"],["25181911","محمد هشام نصر الدين على محمد علي"],["25181919","محمد ياسر محمد احمد القبانى"],["25181935","محمود سامى محمد ابوالمحاسن جعفر"],["25181937","محمود شريف جمعة اسماعيل شعبان"],["25181958","مروان ابراهيم محروس أحمد جالل"],["25181994","مريم حسن السيد أحمد منتصر"],["25182026","مريم عبدالله محمد عبدالسالم"],["25182059","مريم محمود عبدالهادى محمد عامر"],["25182076","مصطفى السيد هالل عبدالفتاح عامر"],["25182094","مصطفى هاشم منير كامل صابر"],["25182098","مصطفي محمد حسني عوده"],["25182101","مكسيموس رامز فؤاد توفيق سليمان"],["25182122","ملك اشرف رضوان حسن على شرف الدين"],["25182130","ملك جمال عزالرجال عرابى السيد"],["25182166","ملك عالء قنديل عاشور محمد بدر"],["25182178","ملك محمد توفيق عبدالحميد سليمان"],["25182201","ملك نصر محمد عبد ربه احمد"],["25182217","منار السيد العزب العزب سعيد"],["25182229","منة محمد محمود محمد محمد اسماعيل"],["25182231","منة موسى عبداللطيف رضوان موسى"],["25182241","منه الله اشرف مرسي ابو المعاطي"],["25182255","منه الله عونى عونى على الشريف"],["25182257","منة الله فوزى السيد حامد محمود"],["25182264","منه الله مختار محمد محمد رخا"],["25182277","منه طارق صبري عرفات العزب"],["25182306","مهند بحيرى صبحى عبدالرحمن"],["25182308","مهند حسن محمد حسن هالل"],["25182315","مى رضا محمد عبدالحميد"],["25182326","مياده اشرف محمد حامد عبدالهادي"],["25182330","ميار عابد ابراهيم عابد عابد"],["25182338","ميران احمد شاكر محمد شريف"],["25182340","ميرنا جمال محمد اسماعيل الحضري"],["25182353","ناديه رضا شوقى فؤاد عبدالعاطى"],["25182365","ندا عبدالعزيز فهيم عبد العزيز عبد المقصود"],["25182367","ندا محمد عبداللطيف يوسف اللبودي"],["25182389","ندى عبدالعليم جالل عبدالعليم محمد عجالن"],["25182393","ندى محمود احمد اسماعيل سعفان"],["25182405","نعمة نبيل احمد محمود رضوان"],["25182414","نور ابراهيم محمد عبدالفتاح مسلم"],["25182440","نورا وجيه الشحات ابراهيم"],["25182447","نوران مصطفى عطا مصطفى الحديدى"],["25182463","نورهان هاني احمد قطب محمد شتا"],["25182472","هاجر احمد عبدالرحيم محمود الصعيدى"],["25182496","هاله هالل سعيد محمد يوسف"],["25182512","هبه ياسر صابر عبدالسالم احمد"],["25182540","هنا حسام فوزى محمد جاد"],["25182556","هنادي محمد الصغير سليمان الدرس"],["25182559","وئام اسامة فوزى محمد"],["25182560","وجدي محمد مصطفي عبدالخالق مصطفى"],["25182565","وفاء بكري عبدالعال على يونس"],["25182566","وفاء عزب حبيب العزب سعد"],["25182586","ياسمين ابراهيم عبدالحافظ على محمد على"],["25182605","ياسمين ماهر احمد عبدالرحمن خليل"],["25182629","يوسف احمد حامد عبدالحميد محمد"],["25182636","يوسف بشير ابراهيم الدسوقى محمود نور الدين"],["25182656","يوسف عبدالفتاح علي سليمان دراز"],["25182664","يوسف محمد احمد سعيد السيد رشاد عثمان"],["25182665","يوسف محمد احمد مرزوق علي"],["25182697","ابراهيم رجب عبدالمنصف نورالدين"],["25182698","ابراهيم محمد محمد فريد العزب"],["25182701","احمد هانن فارس محمد معروف"],["25182702","اسراء بهيدى ابراهيم محمد ابراهيم"],["25182704","اسراء رجب ابوضيف فرج علي"],["25182705","اسراء عصام عبدالعظيم محمد حسان"],["25182707","اسماء اسامه عبدالمؤمن عراقى"],["25182708","اسماء اشرف عبدالعزيز عبدة"],["25182709","اسماء صالح محمد محمود"],["25182711","اسماء عطيه مختار عطيه الشافعى"],["25182712","آلاء اسامه احمد ابراهيم خليل"],["25182713","آلاء ايمن سليمان امين سليمان"],["25182714","آلاء سيد زين العابدين ابراهيم"],["25182715","آلاء احمد محمد السيد محمد"],["25182717","امل السيد ابو بكر سعد زلط"],["25182719","امنيه عماد محمد سليمان محجوب"],["25182720","امنيه وليد صباح عبدالعزيز"],["25182721","اميره السيد كمال السيد الدشاش"],["25182722","اميره حرنى عايد ميخائيل جرجس"],["25182723","امين محمد امين متولى غنايم"],["25182724","انجى عبدالسالم السيد احمد المهدى"],["25182725","ايمان ابراهيم احمد عبدالله احمد"],["25182727","ايمان ثابت يحيى سالم"],["25182728","ايمان هيثم المتوىل المتوىل"],["25182729","ايه احمد لطفى السيد غنيم"],["25182730","ايه اشرف حامد محمد نايل"],["25182731","ايه انور عثمان محمد زكريا"],["25182732","ايه بدرى وردانى عطيه احمد"],["25182733","ايه حسن عبدالعال احمد المصرى"],["25182734","ايه صابر كامل علي غندور"],["25182735","ايه محمود حساني محمد حساني"],["25182736","ايه محمود سالمه يوسف"],["25182737","ايهاب سعيد ابراهيم محيسن"],["25182741","بسمله اسامه عبدالرحمن محمد"],["25182742","بسمله اسامه محمد فرغىل"],["25182743","بسمله اشرف طه امام السيد"],["25182745","بسنت وليد محمد الهادى عليوة"],["25182746","تغريد حمدى سعيد العرانى"],["25182747","تقى وحيد حمدى عبدالرحمن"],["25182748","تيسير منير صبح سعيد محمد ضرار"],["25182749","جهاد السيد عبدالسميع محرم"],["25182750","جهاد ناصر محمد الحوشى"],["25182752","حبيبه حسن يوسف محمود الشيخ"],["25182753","حسناء السيد عبدالعظيم اللبان"],["25182754","حسنيه سالم عزت علي دبور"],["25182755","حسين سعيد حمدى عيسى"],["25182756","حنان صابر محمود السيد يونس"],["25182757","خالد محمد مصطفى علي يوسف"],["25182758","دعاء ابراهيم حسن شحاته ابراهيم"],["25182759","دعاء السيد عواد جاد خضر"],["25182761","دعاء سيد عبدالقادر عبدالصمد"],["25182762","دنيا حازم محمد خليفة"],["25182764","رحاب سعيد عبدالتواب محمد حجى"],["25182765","رحمة المطراوى محمد السيد"],["25182766","رحمه رضا ابراهيم اسماعيل"],["25182768","رحمه مصطفى هلباوى راضى سليمان"],["25182770","رقيه ابراهيم عبدالحميد احمد عبدالمجيد"],["25182771","رقيه محمد سيد ابراهيم سيد"],["25182775","زياد باسم عبدالمنعم احمد"],["25182776","زياد محمد عبدالجابر عبدالحليم احمد"],["25182777","زينب ابراهيم القطب احمد"],["25182779","ساره احمد محمد علي محمد منطاوى"],["25182780","سعيد محمد محمد محمد عطا الله"],["25182781","سليم عبدالعال حسن عبدالعال"],["25182782","سليم ناصر محمد محمود صبيح"],["25182783","سلوى عبدالعاطى عبدالحميد عبدالعاطى"],["25182786","سهام يحيى عوض امام الصعيدى"],["25182787","سهيله مجدى صالح عبدالمعطى"],["25182788","سيف الدين رضا سيد محمد"],["25182789","شروق محمد فكيه محمد قابيل"],["25182790","شروق محمد مصطفى مصطفى علي"],["25182792","شهد رافت شوقى عبدالشافى"],["25182793","شهد رمضان عزت عيد ابراهيم"],["25182794","شهد شهاب عبدالجيد فرج مروان"],["25182795","شهد صبح محمد السيد محمد"],["25182797","شهد عثمان اسماعيل العطار"],["25182798","شهد عماد عبدالرحيم خشبة"],["25182799","شهد محمد احمد صفوت حرفوش"],["25182801","شهد مصطفى محمد مزيون"],["25182802","شهد ممدوح محمد غريب"],["25182803","شيماء الكحال حساني مصطفى صالح"],["25182804","صباح محمد سعيد طه احمد"],["25182805","طارق محمود حسن محمد الشرقاوى"],["25182806","عبدالله احمد عبدالله احمد قطب"],["25182807","عبدالوهاب صابر عبدالوهاب احمد المظاىل"],["25182808","عال احمد قاسم عويس علي"],["25182811","غاده اشرف عبدالنبى عبدالمقصود"],["25182812","غاده سعيد علي عبدالجليل"],["25182813","فاطمة محمد عبدالحميد محمد شاهي"],["25182816","فاطمه طارق فتح محمد ابراهيم"],["25182818","فاطمه عصام محمد محمد جاب الله"],["25182819","فاطمه عواد عواد ابوسريع"],["25182820","فاطمه محمد محمود ابراهيم"],["25182821","فاطمه محمد نصرالدين محمد طلبه"],["25182822","فاطمه مسعد حسين منصور دغش"],["25182823","فاطمه ناصر محمد طلعت عبدالله"],["25182824","فرحات احمد فرحات احمد"],["25182825","فرحه ابراهيم سيد ابراهيم سليم"],["25182826","فرحه مجدى محمد الطينى سيد"],["25182830","محمد امجد محمد لطفى"],["25182831","محمد حسن ابراهيم خوانده"],["25182833","محمد سامى محمد ابوالفتوح معروف"],["25182834","محمد شحته عبدالغنى سالم عرابى"],["25182836","محمد قاسم احمد عبدالعاطى"],["25182838","محمد محمود فؤاد دسوقى محمد"],["25182840","محمد وليد محمد طلبه"],["25182841","محمد يوسف رجب يوسف"],["25182843","محمود عبدالسميع عبدالبارى عبدالسميع"],["25182844","محمود عبده احمد البهنساوى"],["25182845","محمود محمد محمود مصطفى"],["25182846","مروه محمد عبدالحليم ابراهيم"],["25182847","مريم ابراهيم محمد سعيد عبدالصمد"],["25182849","مريم خالد محمد كامل عبدالعزيز"],["25182851","مريم عاطف سعيد عبدالرحمن ندا"],["25182852","مريم عبدالعظيم محمد السيد عاشور"],["25182853","مريم هشام احمد محمد عبدالحميد"],["25182854","مريم وليد مصطفى ابراهيم حسن"],["25182855","مصطفى حمدى الشافعى النكلوى"],["25182856","ملك اشرف حسينى اسماعيل شاهين"],["25182857","ملك جمال احمد جالل"],["25182859","ملك حسن محمد محمود"],["25182861","منة الله محمد رسمى محمود"],["25182862","منة الله محمد مصطفى السيد ريه"],["25182863","منه احمد صبيح احمد"],["25182864","منى اسماعيل هاشم المغربى"],["25182867","مورين كامل فاروق شنودة"],["25182868","نادر عبدالناصر سعيد عبدالقادر"],["25182870","ندى عاطف السيد محمد"],["25182872","نرمين نصر محمود الحوفى"],["25182873","نور خالد جميل محمد ابراهيم"],["25182874","نورا عواد حسن محمود ابوالعال"],["25182876","نوره محمدى محمد محمدى مدكور"],["25182879","هاجر سعيد عبدالهادى انور مسلم"],["25182880","هاجر عثمان محمد يونس سرور"],["25182881","هاجر عالء الدين صالح عبدالعزيز"],["25182882","هاديه ياسر وحيد مغاورى عبدالخالق"],["25182884","هدير ايمن يوسف الجناينى"],["25182885","هند رضا رمضان صقر عبدالنبى"],["25182887","هيالنه ميالد حنا داود رزق"],["25182889","والء مبروك مرزوق ابراهيم احمد"],["25182890","والء يحيى عبدالرحمن محمد الشنوانى"],["25182893","يوسف وائل عبدالنبى على"],["25183663","احمد حسام احمد سليمان قنديل"],["25183920","امال اشرف عبدالمعطى برعى"],["25184051","جنا حسام صالح محمد امين"],["25184087","شروق محمد صالح محمد"],["25184094","ابراهيم صالح عبدالفتاح اسماعيل عبدالفتاح"],["25184096","احمد حسين اسماعيل منطاوى شرف"],["25184098","احمد محمد صابر السيد احمد علي نحله"],["25184105","دعاء نادر صالح ابو الفتوح السيد"],["25184111","طارق مصطفى ابراهيم علي الشرقاوى"],["25184115","محمد ايمن انور جابر احمد"],["25184117","محمد عبدالعزيز سليمان على الشيمى"],["25184128","ياسمين حاتم احمد حسين محمد"]],"college":{"name":"كلية التربية النوعية، جامعة بنها","location":"بنها، محافظة القليوبية","vision":"تتطلع كلية التربية النوعية - جامعة بنها إلى تحقيق التميز والريادة في التعليم النوعي، البحث العلمي، خدمة المجتمع، والمنافسة في سوق العمل محلياً وإقليمياً.","mission":"تلتزم كلية التربية النوعية - جامعة بنها بإعداد (معلم/ أخصائى) نوعي فى برامجها الأكاديمية المختلفة طبقاً لمعايير الجودة مؤهلاً مهنياً، قادراً على المنافسة والبحث العلمي والابداع والمشاركة الاجتماعية، ملبياً لاحتياجات سوق العمل، ومتحلياً بأداب وأخلاقيات المهنة.","history":["بالقرار الوزاري 150 بتاريخ 19/2/1990 صدرت لائحة كليات التربية النوعية.","بالقرار الوزاري 884 بتاريخ 11/8/1990 أُنشئت الكلية بمحافظة القليوبية بمبنى دار المعلمات ببنها.","خرّجت الكلية الدفعة الأولى عام 1993/1994.","التحقت الكلية بجامعة الزقازيق فرع بنها عام 1998.","بعد استقلال جامعة بنها عن جامعة الزقازيق في أغسطس 2005 أصبحت الكلية تابعة لجامعة بنها.","عام 2006 أُعدت لائحة جديدة للبكالوريوس.","عام 2010 أُعدت لائحة للدراسات العليا بنظام الساعات المعتمدة.","عام 2010 انضمت أقسام الكلية إلى كلية التربية بعد إلغاء كلية التربية النوعية بقرار من المجلس العسكري.","وفي عام 2012 عادت الكلية كما كانت بقرار من رئيس الجمهورية."],"goals":["إعداد المعلمين والأخصائيين من التخصصات النوعية المختلفة لمراحل التعليم قبل الجامعى فى ضوء حاجات المجتمع.","رفع مستوى المعلمين العاملين في المجالات النوعية المختلفة علميا ومهنيا.","إجراء البحوث العلمية والميدانية.","إعداد خريج لديه قدرة على الإنتاج الفنى والتقنى بما يخدم سوق العمل.","إعداد خريج لديه القدرة على إدارة المشروعات الصغيرة والأعمال الفنية الجماعية للعاديين وذوى الاحتياجات الخاصة.","الإسهام في تطوير وتحديث الفكر والممارسة في مجالات عمل الكلية لخدمة البيئة.","تبادل الخبرات والمعلومات مع الهيئات والمؤسسات التعليمية والثقافية المصرية والعربية والدولية.","إعداد خريج مؤهل علميا وقادر على التعامل مع تكنولوجيا المعلومات."],"departments":["تكنولوجيا التعليم","التربية الفنية","التربية الموسيقية","الاقتصاد المنزلي","رياض الأطفال (الطفولة المبكرة)","الإعلام التربوي"],"other_departments":["المسرح التربوي","العلوم التربوية والنفسية (قسم خدمي لكل الأقسام)"],"stats":{"admin_staff":72,"faculty":229,"students":4141},"study_duration":"4 سنوات تنتهي بدرجة البكالوريوس","leadership":{"dean":"أ.د/ هاني شحته إبراهيم","note":"حسب موقع الكلية الرسمي وأخبار جامعة بنها (آخر تحديث ديسمبر 2026).","vice_deans":[{"name":"أ.د/ غادة شاكر عبدالفتاح","role":"وكيل الكلية لشئون التعليم والطلاب"},{"name":"أ.د/ هاني شفيق رمزي","role":"وكيل الكلية لشئون الدراسات العليا والبحوث"},{"name":"أ.د/ ياسر عبد الرحمن","role":"وكيل الكلية لشئون خدمة المجتمع وتنمية البيئة"}]},"source_url":"https://fsed.bu.edu.eg/"}};
+</script>
+<script>
+"use strict";
+/* ================= أدوات عربية ================= */
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]; // JS getDay: 0=الأحد
+const STUDY_DAYS = ["السبت","الأحد","الثلاثاء","الخميس"];
+function norm(s){
+  return String(s||"")
+    .replace(/[ً-ٰٟ]/g,"")
+    .replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^0-9a-zA-Z\u0621-\u064A ]/g," ")
+    .replace(/\s+/g," ").trim().toLowerCase();
+}
+function startMin(t){
+  const m = String(t).match(/(\d{1,2}):(\d{2})/);
+  if(!m) return 9999;
+  let h = +m[1]; const mm = +m[2];
+  if(/ظهر|مساء|عصر/.test(t) && h < 12) h += 12;
+  if(/صباح/.test(t) && h === 12) h = 0;
+  return h*60+mm;
+}
+function endMin(t){
+  const parts = String(t).split("-");
+  if(parts.length < 2) return startMin(t);
+  return startMin(parts[1].trim() + (/(صباح|ظهر|مساء)/.test(t) ? " " : ""));
+}
+function lectureGroupOf(room){
+  const m = String(room||"").match(/مجموعة\s*(\d+)/);
+  return m ? +m[1] : null;
+}
+function stripGroup(room){
+  return String(room||"").replace(/\s*\(\s*مجموعة\s*\d+\s*\)\s*/g," ").replace(/\s+/g," ").trim();
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* محاضرات يوم مجمّعة (نفس منطق البوت): تجميع الوقت+المادة، وتصفية حسب المجموعة */
+function lecturesGrouped(day, group){
+  const map = new Map(); const order = [];
+  for(const l of DATA.lectures){
+    if(l.d !== day) continue;
+    if(group != null){
+      const g = lectureGroupOf(l.r);
+      if(g !== null && g !== group) continue;
+    }
+    const key = l.t + "|" + l.s;
+    if(!map.has(key)){ map.set(key, {time:l.t, subject:l.s, rooms:[], instructors:[]}); order.push(key); }
+    const e = map.get(key);
+    if(l.r && !e.rooms.includes(l.r)) e.rooms.push(l.r);
+    if(l.i && !e.instructors.includes(l.i)) e.instructors.push(l.i);
+  }
+  return order.map(k => map.get(k)).sort((a,b)=>startMin(a.time)-startMin(b.time));
+}
+function sectionsOf(section, day){
+  return DATA.sections
+    .filter(s => s.n === section && (day == null || s.d === day))
+    .sort((a,b)=> (STUDY_DAYS.indexOf(a.d)-STUDY_DAYS.indexOf(b.d)) || (startMin(a.t)-startMin(b.t)));
+}
+function examsSorted(){
+  return [...DATA.exams].sort((a,b)=> a.date===b.date ? startMin(a.t)-startMin(b.t) : (a.date<b.date?-1:1));
+}
+function examDateTime(e){
+  const [y,m,d] = e.date.split("-").map(Number);
+  const dt = new Date(y, m-1, d);
+  dt.setMinutes(startMin(e.t));
+  return dt;
+}
+function daysUntil(dateStr){
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y,m,d] = dateStr.split("-").map(Number);
+  return Math.round((new Date(y,m-1,d) - today)/86400000);
+}
+function countdownText(days){
+  if(days < 0) return "انتهى";
+  if(days === 0) return "النهاردة!";
+  if(days === 1) return "بكره!";
+  if(days === 2) return "بعد يومين";
+  return "باقي " + days + " أيام";
+}
+function fmtDateAr(dateStr){
+  const [y,m,d] = dateStr.split("-").map(Number);
+  return new Date(y,m-1,d).toLocaleDateString("ar-EG",{weekday:"long", day:"numeric", month:"long", year:"numeric"});
+}
+
+/* ================= الحالة ================= */
+const state = { student:null, section:null, group:null, chatStarted:false };
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+/* أيقونات Lucide (ISC) مضمّنة كـ SVG داخل الصفحة — بتظهر دايماً من غير أي تحميل خارجي */
+const ICON_PATHS = {
+"compass": "<path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />",
+"sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />",
+"settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
+"clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />",
+"graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />",
+"calendar-days": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />",
+"flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" />",
+"users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />",
+"layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
+"landmark": "<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /> <line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /> <line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /> <line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /> <line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /> <polygon points=\"12 2 20 7 4 7\" />",
+"bot": "<path d=\"M12 8V4H8\" /> <rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M15 13v2\" /> <path d=\"M9 13v2\" />",
+"target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />",
+"school": "<path d=\"M14 22v-4a2 2 0 1 0-4 0v4\" /> <path d=\"m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10\" /> <path d=\"M18 5v17\" /> <path d=\"m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6\" /> <path d=\"M6 5v17\" /> <circle cx=\"12\" cy=\"9\" r=\"2\" />",
+"list-checks": "<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />",
+"history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />",
+"send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />",
+"key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+"external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
+"book-open": "<path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />",
+"check": "<path d=\"M20 6 9 17l-5-5\" />",
+"clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />",
+"heart": "<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />",
+"info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />",
+"leaf": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\" /> <path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\" />",
+"lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />",
+"map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+"pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
+"search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
+"timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />",
+"zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />"
+};
+const ic = n => '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[n] || "") + '</svg>';
+function refreshIcons(){}
+
+/* ================= الحفظ في المتصفح (localStorage) ================= */
+const LS_PROFILE = "dalili_profile_v1";
+const LS_KEY = "dalili_gemini_key";
+function saveProfile(){
+  try{
+    if(state.student) localStorage.setItem(LS_PROFILE, JSON.stringify({code:state.student.code, section:state.section, group:state.group}));
+  }catch(e){}
+}
+function loadProfile(){
+  try{
+    const raw = localStorage.getItem(LS_PROFILE); if(!raw) return;
+    const p = JSON.parse(raw);
+    const row = DATA.students.find(s => s[0] === p.code);
+    if(row && p.section >= 1 && p.section <= 11){
+      state.student = {code:row[0], name:row[1]};
+      state.section = p.section;
+      state.group = p.section;
+    }
+  }catch(e){}
+}
+function clearProfile(){
+  try{ localStorage.removeItem(LS_PROFILE); }catch(e){}
+  state.student = null; state.section = null; state.group = null;
+}
+function getApiKey(){ try{ return localStorage.getItem(LS_KEY) || ""; }catch(e){ return ""; } }
+function setApiKey(k){
+  try{ if(k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY); }catch(e){}
+  updateKeyUI();
+}
+loadProfile();
+
+/* ================= التنقل ================= */
+function gotoView(name){
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === "view-"+name));
+  $$("#topnav button, #tabbar button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(name === "chat" && !state.chatStarted) startChat();
+  requestAnimationFrame(observeReveals);
+}
+document.addEventListener("click", e => {
+  const nav = e.target.closest("[data-view]"); if(nav){ gotoView(nav.dataset.view); return; }
+  const go = e.target.closest("[data-goto]"); if(go){ gotoView(go.dataset.goto); }
+});
+
+/* ================= الساعة الحية ================= */
+function tickClock(){
+  const now = new Date();
+  const dayName = AR_DAYS[now.getDay()];
+  $("#liveClock").innerHTML = "الآن: <b>" + dayName + " " + now.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"}) + "</b> · <b>" +
+    now.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",second:"2-digit"}) + "</b>";
+  renderNextExam();
+}
+setInterval(tickClock, 1000);
+
+/* ================= خطة اليوم ================= */
+function dayEvents(date, useProfile){
+  const dayName = AR_DAYS[date.getDay()];
+  const group = useProfile ? (state.group ?? state.section) : null;
+  const section = useProfile ? state.section : null;
+  const evs = [];
+  for(const g of lecturesGrouped(dayName, group))
+    evs.push({kind:"lec", start:startMin(g.time), end:endMin(g.time), time:g.time, title:g.subject,
+      meta: stripGroup(g.rooms.join("، ")) + (g.instructors.length ? " · " + g.instructors.join("، ") : "")});
+  if(section != null)
+    for(const s of sectionsOf(section, dayName))
+      evs.push({kind:"sec", start:startMin(s.t), end:endMin(s.t), time:s.t, title:s.s,
+        meta: s.r + (s.i ? " · " + s.i : "")});
+  const ds = date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  for(const e of DATA.exams.filter(x => x.date === ds))
+    evs.push({kind:"exam", start:startMin(e.t), end:startMin(e.t)+60, time:e.t, title:e.s, meta:e.r + " · " + e.i});
+  return evs.sort((a,b)=>a.start-b.start);
+}
+function evHTML(e){
+  const tag = e.kind==="lec" ? '<span class="tag">محاضرة</span>' : e.kind==="sec" ? '<span class="tag sec">سكشن</span>' : '<span class="tag exam">امتحان</span>';
+  return '<div class="ev"><div class="time">'+esc(e.time)+'</div><div class="what"><b>'+esc(e.title)+tag+'</b><span>'+esc(e.meta)+'</span></div></div>';
+}
+function renderToday(){
+  const now = new Date();
+  const dayName = AR_DAYS[now.getDay()];
+  const evs = dayEvents(now, true);
+  $("#todayTitle").textContent = "خطة " + dayName;
+  $("#todaySub").textContent = state.student
+    ? ("مرتبة على سكشن " + state.section + " — " + evs.length + " فعالية")
+    : "كل محاضرات اليوم — سجّل بياناتك عشان تتصفّى على سكشنك";
+  $("#todayEvents").innerHTML = evs.length ? evs.map(evHTML).join("") :
+    '<div class="empty-note">' + ic('leaf') + ' مفيش محاضرات ولا سكاشن النهاردة<br/>يوم راحة — ذاكر للامتحانات اللي جاية بقى ' + ic('zap') + '</div>';
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  const next = evs.find(e => e.end > nowMin);
+  $("#nextEventNote").innerHTML = next ?
+    '<div class="cd-pill" style="display:inline-block">' + ic('zap') + ' الجاي: '+esc(next.title)+' — '+esc(next.time)+'</div>' : "";
+}
+
+/* ================= أقرب امتحان + العدّاد ================= */
+function renderNextExam(){
+  const box = $("#nextExamBox"); if(!box) return;
+  const now = new Date();
+  const upcoming = examsSorted().map(e => ({e, dt: examDateTime(e)})).filter(x => x.dt > now);
+  if(!upcoming.length){
+    box.innerHTML = '<div class="empty-note">' + ic('sparkles') + ' خلصت كل الامتحانات العملية — بالتوفيق في النتائج!</div>'; return;
+  }
+  const {e, dt} = upcoming[0];
+  const diff = dt - now;
+  const d = Math.floor(diff/86400000), h = Math.floor(diff%86400000/3600000),
+        m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
+  const totalDays = Math.max(daysUntil(e.date), 0);
+  const pct = Math.min(100, Math.max(0, (1 - diff/(14*86400000))*100));
+  const C = 2*Math.PI*56;
+  box.innerHTML =
+    '<div class="count-wrap"><div class="ring"><svg width="132" height="132"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--line)" stroke-width="10"/>' +
+    '<circle cx="66" cy="66" r="56" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct/100))+'"/>' +
+    '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7c86"/><stop offset="1" stop-color="#e2703a"/></linearGradient></defs></svg>' +
+    '<div class="num"><div><b>'+totalDays+'</b><span>'+(totalDays===0?"النهاردة!":totalDays===1?"يوم واحد":"يوم")+'</span></div></div></div>' +
+    '<div style="flex:1;min-width:220px"><b style="font-size:1.2rem">'+esc(e.s)+'</b>' +
+    '<p style="color:var(--ink-3);margin:6px 0 12px;line-height:1.8">'+esc(fmtDateAr(e.date))+' · '+esc(e.t)+'<br/>' + ic('map-pin') + ' ' + esc(e.r) + ' · ' + ic('users') + ' ' + esc(e.i) + '</p>' +
+    '<div class="count-cells"><div class="ccell"><b>'+d+'</b><span>يوم</span></div><div class="ccell"><b>'+h+'</b><span>ساعة</span></div><div class="ccell"><b>'+m+'</b><span>دقيقة</span></div><div class="ccell"><b>'+s+'</b><span>ثانية</span></div></div>' +
+    '</div></div>';
+}
+
+/* ================= بطاقتي ================= */
+function renderMyCard(){
+  const slot = $("#myCardSlot");
+  if(!state.student){
+    slot.innerHTML = "";
+    $("#profileLabel").textContent = "سجّل بياناتك";
+    $("#profileDot").style.display = "none";
+    return;
+  }
+  slot.innerHTML =
+   '<div class="idcard reveal in" style="margin-top:18px"><div class="row"><div><div class="lbl">الطالب</div><div class="name">'+esc(state.student.name)+'</div>' +
+   '<div class="code" style="margin-top:6px">'+esc(state.student.code)+'</div></div>' +
+   '<div style="text-align:end"><div class="lbl">الفرقة الثانية · تكنولوجيا التعليم</div><div class="val">سكشن '+state.section+'</div>' +
+   '<div class="lbl" style="margin-top:10px">كلية التربية النوعية — جامعة بنها</div><div class="val">الفصل الدراسي الأول 2026/2027</div></div></div></div>';
+  $("#profileLabel").textContent = state.student.name.split(" ").slice(0,2).join(" ");
+  $("#profileDot").style.display = "inline-block";
+}
+
+/* ================= جدولي ================= */
+let selectedDay = null;
+function renderDayBar(){
+  const todayName = AR_DAYS[new Date().getDay()];
+  if(!selectedDay) selectedDay = STUDY_DAYS.includes(todayName) ? todayName : "السبت";
+  $("#dayBar").innerHTML = STUDY_DAYS.map(d =>
+    '<button class="chipbtn'+(d===selectedDay?" on":"")+'" data-day="'+d+'">'+d+(d===todayName?" · النهاردة":"")+'</button>').join("");
+  $$("#dayBar [data-day]").forEach(b => b.onclick = () => { selectedDay = b.dataset.day; renderDayBar(); renderDayPlan(); });
+}
+function renderDayPlan(){
+  const idx = (AR_DAYS.indexOf(selectedDay) - new Date().getDay() + 7) % 7;
+  const date = new Date(); date.setDate(date.getDate() + idx);
+  const evs = dayEvents(date, true);
+  $("#schedSub").textContent = state.student
+    ? ("محاضرات وسكاشن سكشن " + state.section)
+    : "عرض عام لكل المجموعات — سجّل بياناتك للتصفية الشخصية";
+  $("#dayPlanBox").innerHTML = '<h3 style="margin:0 0 6px;font-size:1.2rem">' + ic('calendar-days') + ' ' + selectedDay + ' '+date.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+'</h3>' +
+    (evs.length ? evs.map(evHTML).join("") : '<div class="empty-note">' + ic('leaf') + ' مفيش حاجة اليوم ده</div>');
+}
+function renderWeek(){
+  $("#weekGrid").innerHTML = STUDY_DAYS.map(d => {
+    const idx = (AR_DAYS.indexOf(d) - new Date().getDay() + 7) % 7;
+    const date = new Date(); date.setDate(date.getDate() + idx);
+    const evs = dayEvents(date, true);
+    return '<div class="card glass"><h3 style="font-size:1.1rem;margin-bottom:8px">'+d+'</h3>' +
+      (evs.length ? evs.map(evHTML).join("") : '<div class="empty-note" style="padding:8px 0">يوم فاضي ' + ic('leaf') + '</div>') + '</div>';
+  }).join("");
+}
+
+/* ================= الامتحانات ================= */
+function renderExams(){
+  $("#examList").innerHTML = examsSorted().map(e => {
+    const du = daysUntil(e.date);
+    const [, , dd] = e.date.split("-");
+    const cls = du < 0 ? "done" : du <= 2 ? "hot" : "";
+    return '<div class="card glass exam-card reveal"><div class="exam-date"><b>'+(+dd)+'</b><span>'+esc(e.day)+'<br/>ديسمبر</span></div>' +
+      '<div class="info"><b>'+esc(e.s)+'</b><p>' + ic('clock') + ' ' + esc(e.t) + ' · ' + ic('map-pin') + ' ' + esc(e.r) + '<br/>' + ic('users') + ' ' + esc(e.i) + '</p></div>' +
+      '<span class="cd-pill '+cls+'">'+countdownText(du)+'</span></div>';
+  }).join("");
+  observeReveals();
+}
+
+/* ================= السكاشن ================= */
+let selectedSection = state.section || 3;
+function renderSectionChips(){
+  $("#sectionChips").innerHTML = Array.from({length:11},(_,i)=>i+1).map(n =>
+    '<button class="chipbtn'+(n===selectedSection?" on":"")+'" data-sec="'+n+'">سكشن '+n+'</button>').join("");
+  $$("#sectionChips [data-sec]").forEach(b => b.onclick = () => { selectedSection = +b.dataset.sec; renderSectionChips(); renderSectionBox(); });
+}
+function renderSectionBox(){
+  const list = sectionsOf(selectedSection, null);
+  const byDay = STUDY_DAYS.map(d => ({d, items: list.filter(s => s.d === d)})).filter(x => x.items.length);
+  $("#sectionBox").innerHTML = '<h3 style="margin:0 0 4px;font-size:1.2rem">' + ic('layout-grid') + ' سكشن ' + selectedSection + ' — '+list.length+' سكشن في الأسبوع</h3>' +
+    byDay.map(g => '<p style="font-weight:700;margin:18px 0 2px;color:var(--accent)">'+g.d+'</p>' +
+      g.items.map(s => '<div class="ev"><div class="time">'+esc(s.t)+'</div><div class="what"><b>'+esc(s.s)+'</b><span>'+esc(s.r)+(s.i?' · '+esc(s.i):"")+'</span></div></div>').join("")).join("");
+}
+
+/* ================= الدكاترة ================= */
+function subjectDoctors(){
+  const map = new Map();
+  const add = (subj, inst, role) => {
+    if(!subj || !inst) return;
+    if(!map.has(subj)) map.set(subj, new Map());
+    const m = map.get(subj);
+    for(const part of String(inst).split("،")){
+      const name = part.trim(); if(!name) continue;
+      if(!m.has(name)) m.set(name, new Set());
+      m.get(name).add(role);
+    }
+  };
+  for(const l of DATA.lectures) add(l.s, l.i, "محاضرات");
+  for(const s of DATA.sections) add(s.s, s.i, "سكاشن");
+  for(const e of DATA.exams) add(e.s, e.i, "امتحان عملي");
+  return map;
+}
+function renderDoctors(filter){
+  const map = subjectDoctors();
+  const f = norm(filter||"");
+  const rows = [];
+  for(const [subj, docs] of map){
+    for(const [name, roles] of docs){
+      if(f && !norm(subj).includes(f) && !norm(name).includes(f)) continue;
+      rows.push({subj, name, roles:[...roles].join(" + ")});
+    }
+  }
+  rows.sort((a,b)=> a.subj.localeCompare(b.subj,"ar") || a.name.localeCompare(b.name,"ar"));
+  $("#docList").innerHTML = rows.length ? rows.map(r =>
+    '<div class="doc-row"><b>'+esc(r.name)+'</b><span>'+esc(r.subj)+'<br/><small>'+esc(r.roles)+'</small></span></div>').join("")
+    : '<div class="empty-note">' + ic('search') + ' مش لاقي نتائج للبحث ده — جرّب اسم تاني</div>';
+}
+
+/* ================= عن الكلية ================= */
+function renderCollege(){
+  const c = DATA.college;
+  $("#collegeIntro").textContent = c.name + " — " + c.location + ". بيانات رسمية من موقع الكلية.";
+  $("#collegeStats").innerHTML =
+    '<div class="card glass stat reveal"><b>'+c.stats.students.toLocaleString("ar-EG")+'</b><span>طالب وطالبة</span></div>' +
+    '<div class="card glass stat reveal"><b>'+c.stats.faculty.toLocaleString("ar-EG")+'</b><span>عضو هيئة تدريس</span></div>' +
+    '<div class="card glass stat reveal"><b>'+c.stats.admin_staff.toLocaleString("ar-EG")+'</b><span>إداري</span></div>';
+  $("#visionTxt").textContent = c.vision;
+  $("#missionTxt").textContent = c.mission;
+  const lead = [{name:c.leadership.dean, role:"عميد الكلية"}, ...c.leadership.vice_deans];
+  $("#leadBox").innerHTML = lead.map(p =>
+    '<div class="lead-row"><span class="av">'+esc(p.name.replace(/^(أ\.د|د)\/\s*/,"").trim().charAt(0))+'</span><div><b>'+esc(p.name)+'</b><small>'+esc(p.role)+'</small></div></div>').join("");
+  $("#deptBox").innerHTML = [...c.departments, ...c.other_departments].map(d => '<span>'+esc(d)+'</span>').join("");
+  $("#durationTxt").textContent = c.study_duration;
+  $("#locTxt").textContent = c.location;
+  $("#goalsBox").innerHTML = c.goals.map(g => '<li>'+esc(g)+'</li>').join("");
+  $("#historyBox").innerHTML = c.history.map(h => '<div class="tl-item">'+esc(h)+'</div>').join("");
+}
+
+/* ================= التسجيل ================= */
+let pickedSection = null, foundStudent = null;
+function buildNumGrid(el, max, cb){
+  el.innerHTML = "";
+  for(let i=1;i<=max;i++){
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = i;
+    b.onclick = () => { [...el.children].forEach(x => x.classList.remove("on")); b.classList.add("on"); cb(i); };
+    el.appendChild(b);
+  }
+}
+function openRegister(){
+  $("#regVeil").classList.add("open");
+  buildNumGrid($("#sectionGrid"), 11, v => { pickedSection = v; });
+  if(state.section){ pickedSection = state.section; $("#sectionGrid").children[state.section-1].classList.add("on"); }
+  if(state.student){ $("#codeInput").value = state.student.code; lookupCode(); }
+  setTimeout(()=>$("#codeInput").focus(), 60);
+}
+function closeRegister(){ $("#regVeil").classList.remove("open"); }
+function lookupCode(){
+  const code = $("#codeInput").value.trim();
+  const box = $("#foundBox");
+  foundStudent = null;
+  if(!/^\d{8}$/.test(code)){ box.className = "found"; box.innerHTML = ""; return; }
+  const row = DATA.students.find(s => s[0] === code);
+  if(row){
+    foundStudent = {code: row[0], name: row[1]};
+    box.className = "found show";
+    box.innerHTML = ic("check") + " لقيناك: <b>"+esc(row[1])+"</b><br/>الفرقة الثانية · قسم تكنولوجيا التعليم";
+  } else {
+    box.className = "found show";
+    box.innerHTML = ic("info") + " الكود ده مش موجود في كشف القسم (499 طالب). اتأكد من الرقم وحاول تاني.";
+  }
+}
+$("#codeInput").addEventListener("input", lookupCode);
+$("#regSave").onclick = () => {
+  const err = $("#regErr");
+  if(!foundStudent){ err.textContent = "اكتب كود صحيح موجود في الكشف الأول"; return; }
+  if(!pickedSection){ err.textContent = "اختار رقم سكشنك"; return; }
+  err.textContent = "";
+  state.student = foundStudent;
+  state.section = pickedSection;
+  state.group = pickedSection;
+  selectedSection = pickedSection;
+  saveProfile();
+  closeRegister(); refreshPersonal();
+};
+$("#regClear").onclick = () => {
+  clearProfile();
+  foundStudent = null; pickedSection = null;
+  $("#codeInput").value = "";
+  $("#foundBox").className = "found"; $("#foundBox").innerHTML = "";
+  $("#regErr").textContent = "";
+  closeRegister(); refreshPersonal();
+};
+$("#regClose").onclick = closeRegister;
+$("#regVeil").addEventListener("click", e => { if(e.target === e.currentTarget) closeRegister(); });
+$("#profileBtn").onclick = openRegister;
+$("#heroRegister").onclick = openRegister;
+
+/* ================= الإعدادات: مفتاح Gemini ================= */
+function updateKeyUI(){
+  const has = !!getApiKey();
+  const st = $("#keyState");
+  if(st){ st.innerHTML = has ? ic("check") + " فيه مفتاح محفوظ في متصفحك — الدردشة العامة شغالة." : ic("info") + " لسه مفيش مفتاح محفوظ — الدردشة العامة هتطلب منك تحطه هنا."; st.className = "key-state " + (has ? "ok" : "no"); }
+  const cs = $("#chatStatus");
+  if(cs) cs.textContent = has ? "● متصل — بيانات الكلية + دردشة عامة بـ Gemini" : "● متصل — أسئلة الكلية شغالة · الدردشة العامة محتاجة مفتاح من الإعدادات";
+}
+function openSettings(){
+  $("#apiKeyInput").value = getApiKey();
+  $("#setErr").textContent = "";
+  updateKeyUI();
+  $("#setVeil").classList.add("open");
+}
+function closeSettings(){ $("#setVeil").classList.remove("open"); }
+$("#settingsBtn").onclick = openSettings;
+$("#chatSettingsBtn").onclick = openSettings;
+$("#setClose").onclick = closeSettings;
+$("#setVeil").addEventListener("click", e => { if(e.target === e.currentTarget) closeSettings(); });
+$("#setSave").onclick = () => {
+  const v = $("#apiKeyInput").value.trim();
+  if(!v){ $("#setErr").textContent = "الصق المفتاح الأول"; return; }
+  setApiKey(v);
+  $("#setErr").textContent = "";
+  closeSettings();
+};
+$("#setClear").onclick = () => { setApiKey(""); $("#apiKeyInput").value = ""; };
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-open-settings]")) openSettings();
+});
+
+function refreshPersonal(){
+  renderMyCard(); renderToday(); renderDayBar(); renderDayPlan(); renderWeek();
+  renderSectionChips(); renderSectionBox();
+}
+
+/* ================= الظهور التدريجي ================= */
+let revealObs = null;
+function observeReveals(){
+  if(!revealObs){
+    revealObs = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting){ en.target.classList.add("in"); revealObs.unobserve(en.target); } }), {threshold:.08});
+  }
+  $$(".reveal:not(.in)").forEach(el => revealObs.observe(el));
+}
+
+/* ================= محرك الدردشة (نفس منطق البوت) ================= */
+const chatBody = $("#chatBody");
+function addMsg(text, who){
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = text;
+  chatBody.appendChild(d);
+  chatBody.scrollTop = chatBody.scrollHeight;
+  return d;
+}
+function showTyping(){
+  const d = document.createElement("div");
+  d.className = "msg bot typing"; d.innerHTML = "<i></i><i></i><i></i>";
+  chatBody.appendChild(d); chatBody.scrollTop = chatBody.scrollHeight;
+  return d;
+}
+const SUBJECTS = (() => {
+  const set = new Map();
+  const add = s => { if(s && !set.has(norm(s))) set.set(norm(s), s); };
+  DATA.lectures.forEach(l => add(l.s)); DATA.sections.forEach(s => add(s.s)); DATA.exams.forEach(e => add(e.s));
+  return set;
+})();
+function loose(s){
+  return norm(s).split(" ").map(w => (w.startsWith("ال") && w.length > 3) ? w.slice(2) : w).join(" ");
+}
+function matchSubject(text){
+  const lt = loose(text);
+  const ltTokens = new Set(lt.split(" "));
+  let best = null, bestLen = 0;
+  for(const [key, orig] of SUBJECTS){
+    const lk = loose(key);
+    if(lk && lt.includes(lk) && lk.length > bestLen){ best = orig; bestLen = lk.length; }
+  }
+  if(best) return best;
+  // مطابقة جزئية: كل كلمات المادة المهمة موجودة (الأرقام مهمة: «برمجه 2»)
+  for(const [key, orig] of SUBJECTS){
+    const words = loose(key).split(" ").filter(w => (w.length >= 2 || /^\d+$/.test(w)) && !["في","من","الي","علي"].includes(w));
+    if(words.length >= 2 && words.every(w => ltTokens.has(w))) return orig;
+    if(words.length === 1 && ltTokens.has(words[0])) return orig;
+  }
+  return null;
+}
+function parseDayRef(text){
+  const n = norm(text);
+  const today = new Date();
+  const mk = offset => { const d = new Date(today); d.setDate(d.getDate()+offset); return d; };
+  if(/بعد بكره/.test(n)) return mk(2);
+  if(/(^|\s)بكره/.test(n) || /غدا/.test(n)) return mk(1);
+  if(/النهارده|اليوم|دلوقتي/.test(n)) return mk(0);
+  const dayNames = {"السبت":6,"الاحد":0,"الاثنين":1,"الثلاثاء":2,"الاربعاء":3,"الخميس":4,"الجمعه":5};
+  for(const [name, jsDay] of Object.entries(dayNames)){
+    if(n.includes(name)){
+      let off = (jsDay - today.getDay() + 7) % 7;
+      if(/الجاي|القادم/.test(n) && off === 0) off = 7;
+      return mk(off);
+    }
+  }
+  const dm = n.match(/(\d{1,2})[\/\-](\d{1,2})/);
+  if(dm){
+    const d = new Date(today.getFullYear(), +dm[2]-1, +dm[1]);
+    if(d < new Date(today.getFullYear(), today.getMonth(), today.getDate())) d.setFullYear(d.getFullYear()+1);
+    return d;
+  }
+  return null;
+}
+function subjectSummary(subj){
+  const lines = [ic("book-open") + " <b>" + esc(subj) + "</b>"];
+  const lecs = lecturesGroupedAll(subj);
+  if(lecs.length){
+    lines.push("\n" + ic("graduation-cap") + " <b>المحاضرات:</b>");
+    lecs.forEach(x => lines.push("• " + x));
+  }
+  const secs = DATA.sections.filter(s => s.s === subj);
+  if(secs.length){
+    const byInst = [...new Set(secs.map(s => s.i))];
+    lines.push("\n" + ic("layout-grid") + " <b>السكاشن:</b> " + secs.length + " سكشن (" + byInst.join("، ") + ")");
+  }
+  const ex = DATA.exams.find(e => e.s === subj);
+  if(ex) lines.push("\n" + ic("pencil") + " <b>الامتحان العملي:</b> " + ex.day + " " + fmtDateAr(ex.date) + "، " + ex.t + "، " + ex.r + " (" + countdownText(daysUntil(ex.date)) + ") — " + ex.i);
+  else if(DATA.exams.some(e => norm(e.s).includes(norm(subj)) || norm(subj).includes(norm(e.s))))
+    lines.push("");
+  else lines.push("\n" + ic("pencil") + " المادة دي ملهاش امتحان عملي في الجدول.");
+  const docs = subjectDoctors().get(subj);
+  if(docs) lines.push("\n" + ic("users") + " <b>الدكاترة:</b> " + [...docs.keys()].join("، "));
+  return lines.join("\n");
+}
+function lecturesGroupedAll(subj){
+  const out = [];
+  for(const day of STUDY_DAYS)
+    for(const g of lecturesGrouped(day, null))
+      if(g.subject === subj) out.push(day + " " + g.time + " — " + stripGroup(g.rooms.join("، ")) + " (" + g.instructors.join("، ") + ")");
+  return out;
+}
+function dayPlanText(date){
+  const dayName = AR_DAYS[date.getDay()];
+  const evs = dayEvents(date, true);
+  const label = date.toDateString() === new Date().toDateString() ? "النهاردة" : dayName + " " + date.toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
+  if(!evs.length) return ic("calendar-days") + " <b>" + label + " (" + dayName + "):</b>\nمفيش محاضرات ولا سكاشن " + ic("leaf") + " يوم راحة!";
+  const head = state.student ? ic("calendar-days") + " <b>خطتك " + label + " (" + dayName + "):</b>" : ic("calendar-days") + " <b>" + label + " (" + dayName + ") — كل المحاضرات:</b>";
+  return head + "\n" + evs.map(e => "• " + e.time + ": <b>" + esc(e.title) + "</b> — " + esc(e.meta)).join("\n") +
+    (state.student ? "" : "\n\n" + ic("lightbulb") + " سجّل بكودك من فوق عشان الخطة تتصفّى على سكشنك.");
+}
+function brain(raw){
+  const text = raw.trim();
+  const n = norm(text);
+  // كود طالب
+  const codeM = text.match(/\b\d{8}\b/);
+  if(codeM){
+    const row = DATA.students.find(s => s[0] === codeM[0]);
+    if(row) return ic("graduation-cap") + " <b>" + esc(row[1]) + "</b>\nالكود: " + row[0] + "\nالفرقة الثانية · قسم تكنولوجيا التعليم · كلية التربية النوعية، جامعة بنها";
+    return "الكود " + codeM[0] + " مش موجود في كشف القسم (499 طالب). اتأكد من الرقم.";
+  }
+  // بحث طالب بالاسم
+  if(/طالب|زميل|اسم/.test(n) && n.length > 6){
+    const q = n.replace(/طالب|زميل|اسم|ابحث|دور|عن/g,"").trim();
+    if(q.length >= 4){
+      const hits = DATA.students.filter(s => norm(s[1]).includes(q)).slice(0,5);
+      if(hits.length) return ic("search") + " لقيت " + hits.length + ":\n" + hits.map(h => "• <b>" + esc(h[1]) + "</b> — " + h[0]).join("\n");
+    }
+  }
+  // دكتور بالاسم (بحث عكسي)
+  const docHit = findDoctor(n);
+  if(docHit) return docHit;
+  // مادة معروفة
+  const subj = matchSubject(text);
+  const wantsExam = /امتحان|عملي/.test(n);
+  const wantsWhen = /امتي|امتى|معاد|موعد|الساعه|امتحان/.test(n);
+  if(subj){
+    if(wantsExam){
+      const ex = DATA.exams.find(e => e.s === subj);
+      if(ex) return ic("pencil") + " امتحان <b>" + esc(subj) + "</b>:\n" + ex.day + " " + fmtDateAr(ex.date) + "\n" + ic("clock") + " " + ex.t + " · " + ic("map-pin") + " " + ex.r + "\n" + ic("users") + " " + ex.i + "\n" + ic("timer") + " " + countdownText(daysUntil(ex.date));
+      return ic("pencil") + " مادة <b>" + esc(subj) + "</b> ملهاش امتحان عملي في جدول الامتحانات العملية.";
+    }
+    return subjectSummary(subj);
+  }
+  // الامتحانات عموماً
+  if(/امتحان/.test(n)){
+    const list = examsSorted().filter(e => daysUntil(e.date) >= 0);
+    if(!list.length) return "خلصت كل الامتحانات العملية " + ic("sparkles");
+    return ic("pencil") + " <b>الامتحانات القادمة:</b>\n" + list.map(e => "• <b>" + esc(e.s) + "</b> — " + e.day + " " + e.date + "، " + e.t + "، " + e.r + " (" + countdownText(daysUntil(e.date)) + ")").join("\n");
+  }
+  // خطة يوم
+  const dayRef = parseDayRef(text);
+  if(dayRef || /عندي ايه|محاضرات|جدول|سكاشن/.test(n)) return dayPlanText(dayRef || new Date());
+  // الأسبوع
+  if(/الاسبوع/.test(n)){
+    return STUDY_DAYS.map(d => {
+      const idx = (AR_DAYS.indexOf(d) - new Date().getDay() + 7) % 7;
+      const date = new Date(); date.setDate(date.getDate()+idx);
+      const evs = dayEvents(date, true);
+      return "<b>" + d + ":</b> " + (evs.length ? evs.map(e => e.title).join("، ") : "فاضي");
+    }).join("\n");
+  }
+  // الكلية وقياداتها
+  if(/عميد/.test(n)) return ic("landmark") + " عميد الكلية: <b>" + esc(DATA.college.leadership.dean) + "</b>\nوكيل التعليم والطلاب: " + esc(DATA.college.leadership.vice_deans[0].name) + "\nوكيل الدراسات العليا: " + esc(DATA.college.leadership.vice_deans[1].name) + "\nوكيل خدمة المجتمع: " + esc(DATA.college.leadership.vice_deans[2].name);
+  if(/الكليه|الجامعه|اقسام|عن الكليه/.test(n)) return ic("landmark") + " <b>" + esc(DATA.college.name) + "</b> — " + esc(DATA.college.location) + "\n" + esc(DATA.college.vision) + "\n\nالأقسام: " + DATA.college.departments.join("، ") + "\nالطلبة: " + DATA.college.stats.students + " · هيئة التدريس: " + DATA.college.stats.faculty + "\nافتح تبويب «عن الكلية» للتفاصيل الكاملة.";
+  // مين عملك / تواصل
+  if(/مين عملك|المطور|تواصل|صاحبك|عمل البوت/.test(n)) return "أنا دليلي — عملني <b>تيفاا السوري</b> وفريق مشروع دليلي لدكتور إيهاب.\n" + ic("send") + " تيليجرام: @pxxss\n" + ic("message-circle") + " واتساب: 01007753783";
+  // بطاقتي
+  if(/بطاقتي|بياناتي|انا مين/.test(n)){
+    if(state.student) return ic("graduation-cap") + " <b>" + esc(state.student.name) + "</b>\nالكود: " + state.student.code + "\nسكشن " + state.section + "\nالفرقة الثانية · تكنولوجيا التعليم";
+    return "لسه مسجلتش بياناتك — دوس «سجّل بياناتك» فوق واكتب كودك.";
+  }
+  // الدكاترة عموماً
+  if(/دكاتره|دكتور/.test(n)){
+    const map = subjectDoctors();
+    return ic("users") + " <b>دكاترة المواد:</b>\n" + [...map.entries()].slice(0,14).map(([s, docs]) => "• <b>" + esc(s) + ":</b> " + [...docs.keys()].join("، ")).join("\n") + "\n\nالقائمة الكاملة في تبويب «الدكاترة»";
+  }
+  // ترحيب
+  if(/^(سلام|اهلا|هاي|صباح|مساء|ازيك|مرحب)/.test(n) || n.length <= 3 && /سلام|هاي/.test(n))
+    return "أهلاً بيك يا بطل، أنا دليلي، مساعدك في الكلية.\nاسألني عن محاضراتك، امتحاناتك، أي مادة أو دكتور… جرّب: «بكره عندي ايه؟» أو «امتحان برمجه 2 امتى؟»";
+  if(/شكرا|تسلم|حبيبي/.test(n)) return "العفو يا قلبي " + ic("heart") + " أنا موجود لو احتجت أي حاجة في الكلية.";
+  if(/مساعده|تقدر تعمل ايه|اوامر|help/.test(n))
+    return "أقدر أعملك كده:\n• «بكره عندي ايه؟» — خطة أي يوم\n• «امتحان برمجه 2 امتى؟» — مواعيد الامتحانات\n• اسم أي مادة — ملخصها الكامل\n• اسم أي دكتور — بيدرّس ايه\n• كود أي طالب — بياناته من الكشف\n• «مين العميد؟» — قيادات الكلية\n• ودردش معايا في أي موضوع تاني خالص بنموذج Gemini — بمفتاحك من الإعدادات.";
+  return null; // مش سؤال كلية معروف محلياً — بيروح لمحرك Gemini (أو رسالة الإرشاد)
+}
+const FALLBACK_MSG = "مش متأكد فهمتك صح. جرّب تسألني عن:\n• خطة يوم: «بكره عندي ايه؟»\n• مادة: «برمجه 2» أو «علم نفس النمو»\n• امتحان: «الامتحانات الجايه ايه؟»\n• دكتور: «أحمد الجندي بيدرس ايه؟»";
+function findDoctor(n){
+  const names = new Set();
+  const collect = inst => { if(inst) String(inst).split("،").forEach(p => { const t = p.trim(); if(t) names.add(t); }); };
+  DATA.lectures.forEach(l => collect(l.i)); DATA.sections.forEach(s => collect(s.i)); DATA.exams.forEach(e => collect(e.i));
+  for(const full of names){
+    const bare = norm(full.replace(/^(أ\.م\.د|أ\.د|م\.م|د|أ|م)\/\s*/,""));
+    if(bare.length >= 4 && n.includes(bare)){
+      const teaches = [];
+      for(const [subj, docs] of subjectDoctors())
+        for(const [name, roles] of docs)
+          if(name === full) teaches.push("• <b>" + esc(subj) + "</b> (" + esc([...roles].join(" + ")) + ")");
+      if(teaches.length) return ic("users") + " <b>" + esc(full) + "</b> بيدرّس:\n" + teaches.join("\n");
+    }
+  }
+  return null;
+}
+/* ================= محرك Gemini (نفس وضعي البوت) ================= */
+const chatHistory = []; // ذاكرة الجلسة الحالية فقط (في الذاكرة، مش بتتخزن)
+function isCollegeQuestion(text){
+  const n = norm(text);
+  if(/\b\d{8}\b/.test(text)) return true;
+  if(matchSubject(text)) return true;
+  return /كليه|جامعه|محاضر|سكشن|سكاشن|امتحان|جدول|عميد|وكيل|اقسام|قسم|طالب|طلاب|كود|بطاقتي|مواد|دكاتره|النهارده|بكره|الاسبوع|جدولي|مجموعت|دكتور|دراسات عليا|مصروفات|مصاريف|كارنيه|كنترول|سكن جامعي|شوون الطلاب/.test(n);
+}
+function collegeContextText(){
+  const c = DATA.college;
+  const lines = [];
+  lines.push("بيانات الكلية (المصدر الوحيد المسموح لأسئلة الكلية):");
+  lines.push("الكلية: " + c.name + " — " + c.location);
+  lines.push("الرؤية: " + c.vision);
+  lines.push("الرسالة: " + c.mission);
+  lines.push("الأقسام: " + c.departments.join("، "));
+  lines.push("الأهداف: " + c.goals.join("؛ "));
+  lines.push("الإحصائيات: طلبة " + c.stats.students + "، هيئة تدريس " + c.stats.faculty + "، إداريين " + c.stats.admin_staff);
+  lines.push("العميد: " + c.leadership.dean);
+  c.leadership.vice_deans.forEach(v => lines.push(v.role + ": " + v.name));
+  lines.push("مدة الدراسة: " + c.study_duration);
+  lines.push("التاريخ: " + c.history.join(" | "));
+  lines.push("\nالامتحانات العملية (الفرقة الثانية، تكنولوجيا التعليم):");
+  examsSorted().forEach(e => lines.push("• " + e.s + " — " + e.day + " " + e.date + "، " + e.t + "، " + e.r + "، المشرفون: " + e.i));
+  lines.push("\nالمواد ودكاترتها:");
+  for(const [subj, docs] of subjectDoctors())
+    lines.push("• " + subj + ": " + [...docs.entries()].map(([n2, roles]) => n2 + " (" + [...roles].join(" + ") + ")").join("، "));
+  lines.push("\nجدول المحاضرات:");
+  for(const day of STUDY_DAYS)
+    for(const g of lecturesGrouped(day, null))
+      lines.push("• " + day + " " + g.time + " — " + g.subject + " — " + stripGroup(g.rooms.join("، ")) + (g.instructors.length ? " — " + g.instructors.join("، ") : ""));
+  if(state.student)
+    lines.push("\nالطالب الحالي مسجّل في سكشن " + state.section + " (من غير اسم ولا كود — الأسئلة الشخصية زي «بطاقتي» بتتجاوب محلياً).");
+  return lines.join("\n");
+}
+function mdToHtml(t){
+  let h = esc(String(t || ""));
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  h = h.replace(/(^|\n)\s*#{1,4}\s*/g, "$1");
+  h = h.replace(/(^|\n)\s*[-*]\s+/g, "$1• ");
+  return h;
+}
+async function askGemini(userText, collegeMode){
+  const key = getApiKey();
+  const system = collegeMode
+    ? "أنت «دليلي»، مساعد طلاب كلية التربية النوعية بجامعة بنها، وبتتكلم مصري بمرح وخفة دم. السؤال ده يخص الكلية: جاوب فقط وحصرياً من «بيانات الكلية» اللي تحت، ولو المعلومة مش موجودة فيها قول بوضوح: «المعلومة دي مش موجودة في بيانات الكلية اللي عندي» ومتخترعش أي معلومة ولا ميعاد ولا اسم. نسّق ردك بنقاط واضحة و**خط عريض** للعناوين المهمة.\n\n" + collegeContextText()
+    : "أنت «دليلي»، نموذج لغوي كامل ومساعد ذكي بيتكلم بالمصرية العامية بمرح وخفة دم (من قليوبية، وعملك تيفاا السوري وفريق مشروع دليلي لدكتور إيهاب في كلية التربية النوعية ببنها — دي معلومة عنك لو حد سأل). جاوب بحرية كاملة عن أي موضوع: دردشة، شرح، ترجمة، كتابة، برمجة، أفكار… أي حاجة. نسّق ردك بنقاط واضحة و**خط عريض** لما يفيد، وخليك مفيد ومباشر من غير إطالة فاضية.";
+  const contents = chatHistory.slice(-10).map(m => ({role: m.role, parts:[{text: m.text}]}));
+  contents.push({role:"user", parts:[{text:userText}]});
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "x-goog-api-key": key},
+    body: JSON.stringify({
+      system_instruction: {parts:[{text: system}]},
+      contents: contents,
+      generationConfig: {temperature: collegeMode ? 0.2 : 0.7, maxOutputTokens: 1600}
+    })
+  });
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  const j = await res.json();
+  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  return parts.map(p => p.text || "").join("").trim();
+}
+async function handleChat(text){
+  const local = brain(text);
+  if(local !== null){
+    chatHistory.push({role:"user", text:text}, {role:"model", text:local.replace(/<[^>]+>/g,"")});
+    return {html: local};
+  }
+  const collegeMode = isCollegeQuestion(text);
+  if(!getApiKey()){
+    if(collegeMode) return {html: FALLBACK_MSG};
+    return {html: ic("message-circle") + " الدردشة العامة في أي موضوع بره الكلية بتشتغل بنموذج <b>Gemini</b>، وهي محتاجة مفتاح Gemini API بتاعك.\nحط المفتاح من الإعدادات — بيتحفظ في متصفحك بس ومش بيطلع بره جهازك.\n(أسئلة الكلية نفسها شغالة عادي من غير مفتاح)\n<button type=\"button\" class=\"open-settings\" data-open-settings>" + ic("settings") + " افتح الإعدادات وحط المفتاح</button>"};
+  }
+  try{
+    const answer = await askGemini(text, collegeMode);
+    if(!answer) return {html: "Gemini مرجعش رد المرة دي — جرّب تاني."};
+    chatHistory.push({role:"user", text:text}, {role:"model", text:answer});
+    return {html: mdToHtml(answer)};
+  }catch(err){
+    return {html: ic("info") + " مقدرتش أوصل لـ Gemini دلوقتي (" + esc(String(err.message || err)) + ").\nاتأكد إن المفتاح اللي في الإعدادات صحيح وإن النت شغال، وجرّب تاني.\n<button type=\"button\" class=\"open-settings\" data-open-settings>" + ic("settings") + " افتح الإعدادات</button>"};
+  }
+}
+
+function startChat(){
+  state.chatStarted = true;
+  const hello = state.student
+    ? "أهلاً <b>" + esc(state.student.name.split(" ").slice(0,2).join(" ")) + "</b> أنا دليلي.\nخطتك وسكاشنك وامتحاناتك عندي — واسألني أي حاجة تانية خالص بره الكلية كمان، هدردش معاك بنموذج Gemini (بمفتاحك من الإعدادات)."
+    : "أهلاً بيك، أنا <b>دليلي</b>، مساعدك في كلية التربية النوعية — بنها.\nاسألني عن المحاضرات والسكاشن والامتحانات والدكاترة، أو دردش معايا في أي موضوع تاني بنموذج Gemini — حط مفتاحك من الإعدادات، أو سجّل بكودك من فوق عشان أظبطلك خططك الشخصية.";
+  addMsg(hello, "bot");
+}
+$("#quickBtns").innerHTML = ["بكره عندي ايه؟","الامتحانات الجايه ايه؟","امتحان برمجه 2 امتى؟","مين العميد؟","بطاقتي","اكتبلي نكتة مصرية"]
+  .map(q => '<button type="button">'+q+'</button>').join("");
+$$("#quickBtns button").forEach(b => b.onclick = () => { $("#chatText").value = b.textContent; $("#chatForm").requestSubmit(); });
+$("#chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = $("#chatText").value.trim();
+  if(!v) return;
+  $("#chatText").value = "";
+  addMsg(esc(v), "me");
+  const t = showTyping();
+  const minWait = new Promise(r => setTimeout(r, 500));
+  const [res] = await Promise.all([handleChat(v), minWait]).catch(() => [{html: FALLBACK_MSG}]);
+  t.remove();
+  addMsg(res.html, "bot");
+});
+$("#docSearch").addEventListener("input", e => renderDoctors(e.target.value));
+
+/* ================= تشغيل ================= */
+renderCollege();
+renderMyCard();
+renderToday();
+renderNextExam();
+renderDayBar();
+renderDayPlan();
+renderWeek();
+renderExams();
+renderSectionChips();
+renderSectionBox();
+renderDoctors("");
+tickClock();
+updateKeyUI();
+observeReveals();
+refreshIcons();
+</script>
+</body>
+</html>
